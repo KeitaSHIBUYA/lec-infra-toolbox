@@ -52,7 +52,7 @@ export default function GcpCostCalc() {
               <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
                 Cloud Run
               </h2>
-              <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Request-based billing · asia-northeast1
               </p>
             </div>
@@ -62,7 +62,7 @@ export default function GcpCostCalc() {
             <div className="sm:col-span-3">
               <label
                 htmlFor="run-cpu"
-                className="block text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5"
+                className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
               >
                 vCPU
               </label>
@@ -70,7 +70,7 @@ export default function GcpCostCalc() {
                 id="run-cpu"
                 value={cpu}
                 onChange={(e) => setCpu(Number(e.target.value))}
-                className="block w-full px-3 py-2 text-sm font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+                className="block w-full px-3 py-2 text-sm tabular-nums rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
               >
                 <option value={1}>1 vCPU</option>
                 <option value={2}>2 vCPU</option>
@@ -81,7 +81,7 @@ export default function GcpCostCalc() {
             <div className="sm:col-span-3">
               <label
                 htmlFor="run-memory"
-                className="block text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5"
+                className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
               >
                 Memory
               </label>
@@ -89,7 +89,7 @@ export default function GcpCostCalc() {
                 id="run-memory"
                 value={memory}
                 onChange={(e) => setMemory(Number(e.target.value))}
-                className="block w-full px-3 py-2 text-sm font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+                className="block w-full px-3 py-2 text-sm tabular-nums rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
               >
                 <option value={0.5}>512 MB</option>
                 <option value={1}>1 GB</option>
@@ -102,11 +102,11 @@ export default function GcpCostCalc() {
               <div className="flex items-baseline justify-between gap-2 mb-2">
                 <label
                   htmlFor="run-requests"
-                  className="text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                  className="text-xs font-medium text-zinc-600 dark:text-zinc-400"
                 >
-                  Monthly Requests
+                  Monthly requests
                 </label>
-                <span className="text-sm font-mono font-semibold text-blue-600 dark:text-blue-400 tabular-nums">
+                <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 tabular-nums">
                   {requests.toLocaleString()} req/mo
                 </span>
               </div>
@@ -120,19 +120,19 @@ export default function GcpCostCalc() {
                 onChange={(e) => setRequests(Number(e.target.value))}
                 className="w-full sre-range cursor-pointer"
               />
-              <div className="flex justify-between text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mt-1.5 tabular-nums">
-                <span>10K</span>
-                <span>5M</span>
-                <span>10M</span>
+              <div className="flex justify-between text-xs text-zinc-400 dark:text-zinc-500 mt-1.5 tabular-nums">
+                <span>1万</span>
+                <span>500万</span>
+                <span>1,000万</span>
               </div>
             </div>
 
             <div className="sm:col-span-6">
               <label
                 htmlFor="run-duration"
-                className="block text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5"
+                className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
               >
-                Average Latency (ms)
+                Average latency (ms)
               </label>
               <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus-within:ring-2 focus-within:ring-blue-500/40 focus-within:border-blue-500 overflow-hidden transition-colors">
                 <input
@@ -141,10 +141,10 @@ export default function GcpCostCalc() {
                   min={0}
                   value={duration}
                   onChange={(e) => setDuration(Number(e.target.value))}
-                  className="flex-1 min-w-0 block w-full px-3.5 py-2 bg-transparent text-zinc-950 dark:text-zinc-50 focus:outline-none text-sm font-mono tabular-nums"
+                  className="flex-1 min-w-0 block w-full px-3.5 py-2 bg-transparent text-zinc-950 dark:text-zinc-50 focus:outline-none text-sm tabular-nums"
                   placeholder="200"
                 />
-                <span className="inline-flex items-center px-3 border-l border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 text-xs font-mono">
+                <span className="inline-flex items-center px-3 border-l border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 text-xs">
                   ms
                 </span>
               </div>
@@ -174,7 +174,7 @@ export default function GcpCostCalc() {
                 <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
                   Cloud SQL
                 </h2>
-                <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
                   Managed RDB · 730h/mo
                 </p>
               </div>
@@ -206,9 +206,9 @@ export default function GcpCostCalc() {
               <div className="sm:col-span-3">
                 <label
                   htmlFor="sql-type"
-                  className="block text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5"
+                  className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
                 >
-                  Instance Type
+                  Instance type
                 </label>
                 <select
                   id="sql-type"
@@ -216,7 +216,7 @@ export default function GcpCostCalc() {
                   onChange={(e) =>
                     setSqlType(e.target.value as SqlInstanceType)
                   }
-                  className="block w-full px-3 py-2 text-sm font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+                  className="block w-full px-3 py-2 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
                 >
                   <option value="micro">db-f1-micro (共有 vCPU)</option>
                   <option value="small">db-g1-small (共有 vCPU)</option>
@@ -227,9 +227,9 @@ export default function GcpCostCalc() {
               <div className="sm:col-span-3">
                 <label
                   htmlFor="sql-storage"
-                  className="block text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5"
+                  className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
                 >
-                  SSD Storage (GB)
+                  SSD storage (GB)
                 </label>
                 <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus-within:ring-2 focus-within:ring-blue-500/40 focus-within:border-blue-500 overflow-hidden transition-colors">
                   <input
@@ -238,9 +238,9 @@ export default function GcpCostCalc() {
                     min={10}
                     value={sqlStorage}
                     onChange={(e) => setSqlStorage(Number(e.target.value))}
-                    className="flex-1 min-w-0 block w-full px-3.5 py-2 bg-transparent text-zinc-950 dark:text-zinc-50 focus:outline-none text-sm font-mono tabular-nums"
+                    className="flex-1 min-w-0 block w-full px-3.5 py-2 bg-transparent text-zinc-950 dark:text-zinc-50 focus:outline-none text-sm tabular-nums"
                   />
-                  <span className="inline-flex items-center px-3 border-l border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 text-xs font-mono">
+                  <span className="inline-flex items-center px-3 border-l border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 text-xs">
                     GB
                   </span>
                 </div>
@@ -255,19 +255,19 @@ export default function GcpCostCalc() {
         <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden sticky top-20">
           <div className="p-6">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Estimated Monthly
+              <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                Estimated monthly
               </h3>
-              <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 tabular-nums">
+              <span className="text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
                 $1 = ¥{USD_JPY}
               </span>
             </div>
 
             <div className="mt-4 flex items-baseline gap-1">
-              <span className="text-4xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 font-mono tabular-nums">
+              <span className="text-4xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 tabular-nums">
                 ¥{cost.total.toLocaleString()}
               </span>
-              <span className="text-sm font-mono text-zinc-400 dark:text-zinc-500">
+              <span className="text-sm text-zinc-400 dark:text-zinc-500">
                 /mo
               </span>
             </div>
@@ -300,13 +300,13 @@ export default function GcpCostCalc() {
                   <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400" />
                   Cloud Run
                 </span>
-                <span className="font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums">
+                <span className="font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums">
                   ¥{cost.run.toLocaleString()}
                 </span>
               </li>
               {cost.run === 0 && requests > 0 && (
                 <li className="text-right">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
                     無料枠内（¥0）
                   </span>
                 </li>
@@ -316,7 +316,7 @@ export default function GcpCostCalc() {
                   <span className="w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-500" />
                   Cloud SQL
                 </span>
-                <span className="font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums">
+                <span className="font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums">
                   ¥{cost.sql.toLocaleString()}
                 </span>
               </li>
@@ -346,7 +346,7 @@ export default function GcpCostCalc() {
                 </svg>
               </a>
             </div>
-            <p className="mt-3 text-[11px] text-zinc-400 dark:text-zinc-500 text-center leading-relaxed">
+            <p className="mt-3 text-xs text-zinc-400 dark:text-zinc-500 text-center leading-relaxed">
               ※ 概算値です。ネットワーク転送料・LB 等は含みません。
             </p>
           </div>

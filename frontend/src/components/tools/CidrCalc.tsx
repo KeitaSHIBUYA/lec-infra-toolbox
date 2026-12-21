@@ -37,28 +37,28 @@ export default function CidrCalc() {
           <div className="sm:col-span-8">
             <label
               htmlFor="cidr-ip"
-              className="block text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2"
+              className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2"
             >
-              IPv4 Address
+              IPv4 address
             </label>
             <input
               id="cidr-ip"
               type="text"
               value={ip}
               onChange={(e) => setIp(e.target.value)}
-              className="block w-full text-base sm:text-lg px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 font-mono tabular-nums transition-colors"
+              className="block w-full text-base sm:text-lg px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 tabular-nums transition-colors"
               placeholder="192.168.1.0"
             />
           </div>
 
-          <div className="hidden sm:flex sm:col-span-1 items-center justify-center pb-2.5 text-xl font-mono text-zinc-300 dark:text-zinc-600 select-none">
+          <div className="hidden sm:flex sm:col-span-1 items-center justify-center pb-2.5 text-xl text-zinc-300 dark:text-zinc-600 select-none">
             /
           </div>
 
           <div className="sm:col-span-3">
             <label
               htmlFor="cidr-prefix"
-              className="block text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2"
+              className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2"
             >
               Prefix
             </label>
@@ -66,7 +66,7 @@ export default function CidrCalc() {
               id="cidr-prefix"
               value={mask}
               onChange={(e) => setMask(Number(e.target.value))}
-              className="block w-full text-base sm:text-lg px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 font-mono tabular-nums transition-colors"
+              className="block w-full text-base sm:text-lg px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 tabular-nums transition-colors"
             >
               {maskOptions.map((m) => (
                 <option key={m} value={m}>
@@ -79,7 +79,7 @@ export default function CidrCalc() {
 
         {/* クイックプリセット */}
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mr-1">
+          <span className="text-xs text-zinc-400 dark:text-zinc-500 mr-1">
             Presets:
           </span>
           {CIDR_PRESETS.map((preset) => {
@@ -92,9 +92,9 @@ export default function CidrCalc() {
                   setIp(preset.ip);
                   setMask(preset.mask);
                 }}
-                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
+                className={`px-2.5 py-1 rounded-md text-xs tabular-nums transition-colors border ${
                   isActive
-                    ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/70"
+                    ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/70 font-medium"
                     : "bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-200"
                 }`}
               >
@@ -151,14 +151,14 @@ export default function CidrCalc() {
 
             <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4">
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-                  Binary Netmask (Network / Host Bits)
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Binary netmask (Network / Host bits)
                 </span>
-                <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 tabular-nums">
+                <span className="text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
                   {mask} / {32 - mask} bits
                 </span>
               </div>
-              <div className="font-mono text-xs sm:text-sm tracking-wider break-all leading-relaxed">
+              <div className="font-mono text-xs sm:text-sm tracking-wider break-all leading-relaxed tabular-nums">
                 {binaryMask.split("").map((char, idx) => {
                   if (char === ".") {
                     return (
@@ -215,7 +215,7 @@ const ResultCard = ({
         {label}
       </span>
       <span
-        className={`mt-0.5 block font-mono tabular-nums break-all ${
+        className={`mt-0.5 block tabular-nums break-all ${
           highlight
             ? "text-lg font-bold text-blue-600 dark:text-blue-400"
             : "text-sm sm:text-base font-medium text-zinc-950 dark:text-zinc-50"
@@ -229,7 +229,7 @@ const ResultCard = ({
         type="button"
         onClick={onCopy}
         aria-label={`${label}をコピー`}
-        className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-mono border transition-colors ${
+        className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
           copied
             ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70"
             : "bg-zinc-50 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"

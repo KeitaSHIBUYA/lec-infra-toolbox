@@ -104,7 +104,7 @@ export default function SslCertChecker() {
       <div className="rounded-xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 p-5 sm:p-7">
         <form onSubmit={checkSsl} className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1 flex items-center rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus-within:ring-2 focus-within:ring-blue-500/40 focus-within:border-blue-500 transition-colors overflow-hidden">
-            <span className="pl-3.5 pr-2 text-xs sm:text-sm font-mono text-zinc-400 dark:text-zinc-500 select-none">
+            <span className="pl-3.5 pr-1.5 text-sm text-zinc-400 dark:text-zinc-500 select-none">
               https://
             </span>
             <label htmlFor="domain" className="sr-only">
@@ -116,7 +116,7 @@ export default function SslCertChecker() {
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               placeholder="example.com"
-              className="block w-full py-2.5 pr-3.5 text-base bg-transparent text-zinc-950 dark:text-zinc-50 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none font-mono"
+              className="block w-full py-2.5 pr-3.5 text-base bg-transparent text-zinc-950 dark:text-zinc-50 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none"
             />
           </div>
           <button
@@ -155,7 +155,7 @@ export default function SslCertChecker() {
         </form>
 
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mr-1">
+          <span className="text-xs text-zinc-400 dark:text-zinc-500 mr-1">
             Try:
           </span>
           {SAMPLE_DOMAINS.map((sample) => (
@@ -166,7 +166,7 @@ export default function SslCertChecker() {
                 setDomain(sample);
                 runCheck(sample);
               }}
-              className="px-2.5 py-1 rounded-md text-xs font-mono bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
+              className="px-2.5 py-1 rounded-md text-xs bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
             >
               {sample}
             </button>
@@ -200,7 +200,7 @@ export default function SslCertChecker() {
                     {statusText.labelEn}
                   </span>
                   {result.protocol && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 tabular-nums">
                       {result.protocol}
                     </span>
                   )}
@@ -211,14 +211,14 @@ export default function SslCertChecker() {
               </div>
 
               <div className="sm:text-right">
-                <p className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Days Remaining
+                <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  Days remaining
                 </p>
                 <p
-                  className={`mt-0.5 text-3xl sm:text-4xl font-bold font-mono tabular-nums ${statusStyle.days}`}
+                  className={`mt-0.5 text-3xl sm:text-4xl font-bold tabular-nums ${statusStyle.days}`}
                 >
                   {result.daysRemaining}
-                  <span className="ml-1 text-sm font-sans font-normal text-zinc-500 dark:text-zinc-400">
+                  <span className="ml-1 text-sm font-normal text-zinc-500 dark:text-zinc-400">
                     日
                   </span>
                 </p>
@@ -229,7 +229,7 @@ export default function SslCertChecker() {
           {result.authorized === false && authErrorMessage && (
             <div className="px-5 sm:px-6 py-4 bg-amber-50/80 dark:bg-amber-950/30 border-b border-amber-200/80 dark:border-amber-900/50 text-amber-900 dark:text-amber-200 text-sm">
               <p className="font-semibold">証明書検証エラー</p>
-              <p className="mt-1 font-mono text-xs break-all opacity-90">
+              <p className="mt-1 text-xs break-all opacity-90">
                 {authErrorMessage}
               </p>
             </div>
@@ -239,28 +239,27 @@ export default function SslCertChecker() {
           <div className="p-5 sm:p-6 space-y-5 bg-zinc-50/70 dark:bg-zinc-950/50">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <DetailBox
-                label="Common Name (CN)"
+                label="Common name (CN)"
                 value={result.subject || "—"}
-                mono
               />
               <DetailBox label="Issuer (発行元)" value={result.issuer || "—"} />
               <DetailBox
                 label="有効開始日"
                 value={formatSslDate(result.validFrom)}
-                mono
+                tabular
               />
               <DetailBox
                 label="有効期限"
                 value={formatSslDate(result.validTo)}
-                mono
+                tabular
                 danger={result.daysRemaining < 30}
               />
             </div>
 
             {/* 検証バッジ */}
             <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4">
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block mb-2.5">
-                Verification Checks
+              <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 block mb-2.5">
+                Verification checks
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <CheckBadge
@@ -293,10 +292,10 @@ export default function SslCertChecker() {
             {result.subjectAltNames && result.subjectAltNames.length > 0 && (
               <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4">
                 <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Subject Alternative Names (SANs)
+                  <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    Subject alternative names (SANs)
                   </span>
-                  <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500 tabular-nums">
+                  <span className="text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
                     {result.subjectAltNames.length} entries
                   </span>
                 </div>
@@ -304,7 +303,7 @@ export default function SslCertChecker() {
                   {result.subjectAltNames.map((san) => (
                     <span
                       key={san}
-                      className="inline-block px-2 py-0.5 text-xs font-mono rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/60 break-all"
+                      className="inline-block px-2 py-0.5 text-xs rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/60 break-all"
                     >
                       {san}
                     </span>
@@ -317,10 +316,10 @@ export default function SslCertChecker() {
             {result.chain && result.chain.length > 0 && (
               <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4">
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Certificate Chain
+                  <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    Certificate chain
                   </span>
-                  <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500 tabular-nums">
+                  <span className="text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
                     {result.chain.length} depth
                   </span>
                 </div>
@@ -331,19 +330,19 @@ export default function SslCertChecker() {
                       className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm p-3 rounded-lg bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800"
                     >
                       <div className="min-w-0 flex items-center flex-wrap gap-2">
-                        <span className="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-mono bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 shrink-0">
+                        <span className="inline-flex items-center justify-center w-5 h-5 rounded text-xs font-medium bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 shrink-0 tabular-nums">
                           {index + 1}
                         </span>
-                        <span className="font-mono text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 break-all">
+                        <span className="text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 break-all">
                           {item.subject || "—"}
                         </span>
                         {item.isSelfSigned && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                             自己署名 / Root
                           </span>
                         )}
                       </div>
-                      <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 sm:text-right shrink-0 pl-7 sm:pl-0">
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400 sm:text-right shrink-0 pl-7 sm:pl-0">
                         by {item.issuer || "—"}
                       </div>
                     </li>
@@ -361,20 +360,20 @@ export default function SslCertChecker() {
 const DetailBox = ({
   label,
   value,
-  mono = false,
+  tabular = false,
   danger = false,
 }: {
   label: string;
   value: string;
-  mono?: boolean;
+  tabular?: boolean;
   danger?: boolean;
 }) => (
   <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-3.5">
-    <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 block mb-1">
+    <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">
       {label}
     </span>
     <span
-      className={`text-sm sm:text-base font-medium break-all ${mono ? "font-mono tabular-nums" : ""} ${
+      className={`text-sm sm:text-base font-medium break-all ${tabular ? "tabular-nums" : ""} ${
         danger
           ? "text-rose-600 dark:text-rose-400 font-semibold"
           : "text-zinc-950 dark:text-zinc-50"
