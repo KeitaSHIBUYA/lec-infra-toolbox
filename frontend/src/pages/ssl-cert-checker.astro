@@ -1,5 +1,6 @@
 ---
 import LinkCard from "../components/LinkCard.astro";
+import ToolPageHeader from "../components/ToolPageHeader.astro";
 import SslCertChecker from "../components/tools/SslCertChecker";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
@@ -8,60 +9,67 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   title="SSL 証明書チェッカー（有効期限・SANs・証明書チェーン確認）"
   description="ドメインを入力するだけで SSL 証明書の有効期限、発行元（Issuer）、SANs、TLS プロトコルバージョン、証明書チェーン・ホスト名検証結果を即座にチェックできます。"
 >
-  <div class="py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mx-auto">
-      <div class="text-center mb-10">
-        <h1
-          class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl"
-        >
-          SSL 証明書 チェッカー
-        </h1>
-        <p class="mt-4 text-lg text-gray-500 dark:text-gray-400">
-          ドメインを入力するだけで、SSL 証明書の有効期限・SANs・
-          <br />
-          TLS バージョン・証明書チェーンの検証結果をチェックします。
-        </p>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <ToolPageHeader
+      title="SSL 証明書チェッカー"
+      description="ドメインを入力するだけで、SSL 証明書の有効期限・発行元・SANs・TLS バージョン・証明書チェーンの検証結果をリアルタイムに確認できます。"
+      category="Security"
+      iconId="shield"
+      badge="TLS / Chain"
+    />
+
+    <SslCertChecker client:load />
+
+    {/* 解説コンテンツ */}
+    <section
+      class="mt-16 pt-10 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-8"
+    >
+      <div>
+        <span class="text-xs font-medium text-blue-600 dark:text-blue-400">
+          Reference &amp; tips
+        </span>
+        <h2 class="mt-1 text-xl font-bold text-zinc-950 dark:text-zinc-50">
+          証明書運用と監視のポイント
+        </h2>
       </div>
 
-      <SslCertChecker client:load />
-
-      {/* 解説コンテンツ */}
-      <div
-        class="mt-16 border-t border-gray-200 dark:border-gray-700 pt-10 text-gray-600 dark:text-gray-400 space-y-6"
-      >
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-          💡 Tips
-        </h2>
-        <section class="space-y-3">
-          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+      <div class="space-y-6 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
             SSL 証明書の更新忘れを防ぐには
           </h3>
           <p>
             SSL
-            証明書の有効期限切れは、サービスダウンやユーザーの信頼失墜に直結する重大なインシデントです。
-            近年は Let&apos;s Encrypt
-            などの自動更新が普及していますが、更新バッチの失敗などで「気づいたら切れていた」という事故は後を絶ちません。
+            証明書の有効期限切れは、サービスダウンやユーザーの信頼失墜に直結する重大なインシデントです。近年は
+            Let&apos;s Encrypt
+            などの自動更新が普及していますが、更新バッチの失敗や DNS
+            設定変更などで「気づいたら切れていた」という事故は後を絶ちません。
           </p>
-        </section>
+        </div>
 
-        <section class="space-y-3">
-          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
             SRE としての監視ポイント
           </h3>
           <ul class="list-disc pl-5 space-y-2">
             <li>
-              <strong>外形監視でのチェック:</strong> Cloud Monitoring の Uptime
-              Check や Datadog Synthetics には、SSL
-              証明書の期限を監視する機能が標準で備わっています
+              <strong class="text-zinc-900 dark:text-zinc-100"
+                >外形監視でのチェック:</strong
+              >{" "}
+              Cloud Monitoring の Uptime Check や Datadog Synthetics には、SSL
+              証明書の期限を監視する機能が標準で備わっています。
               <LinkCard url="https://docs.cloud.google.com/monitoring/uptime-checks?hl=ja" />
             </li>
             <li>
-              <strong>有効期限の閾値:</strong> 一般的には「残り 30 日」や「残り
-              7 日」などでアラートを発報するように設定すると良いでしょう
+              <strong class="text-zinc-900 dark:text-zinc-100"
+                >有効期限の閾値:</strong
+              >{" "}
+              一般的には「残り 30 日」や「残り 7
+              日」などでアラートを発報するように設定すると安全です。
             </li>
           </ul>
-        </section>
+        </div>
       </div>
-    </div>
+    </section>
   </div>
 </BaseLayout>

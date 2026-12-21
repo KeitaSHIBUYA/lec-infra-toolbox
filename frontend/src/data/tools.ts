@@ -1,10 +1,13 @@
+export type ToolIconId = "cloud" | "network" | "clock" | "shield";
+
 export interface ToolMeta {
   id: string;
   title: string;
   shortTitle: string;
   description: string;
   category: "Google Cloud" | "Network" | "Operations" | "Security";
-  icon: string;
+  iconId: ToolIconId;
+  spec: string;
   href: string;
 }
 
@@ -14,9 +17,10 @@ export const TOOLS: ToolMeta[] = [
     title: "GCP 簡易コスト計算機",
     shortTitle: "GCP コスト計算",
     description:
-      "Cloud Run, Cloud SQL などの概算コストを日本円ですばやく計算できます。",
+      "Cloud Run・Cloud SQL 構成の月額概算コストを、東京リージョンのレートと無料枠込みで日本円試算します。",
     category: "Google Cloud",
-    icon: "💰",
+    iconId: "cloud",
+    spec: "asia-northeast1 / 無料枠控除",
     href: "/gcp-cost-calc",
   },
   {
@@ -24,9 +28,10 @@ export const TOOLS: ToolMeta[] = [
     title: "CIDR / サブネット計算機",
     shortTitle: "CIDR 計算",
     description:
-      "IP アドレス範囲からネットマスク、ホスト数、IP レンジを可視化します。",
+      "IP アドレスとプレフィックス長からネットワーク範囲、ホスト数、バイナリネットマスクを即座に算出します。",
     category: "Network",
-    icon: "🌐",
+    iconId: "network",
+    spec: "IPv4 / Binary Mask",
     href: "/cidr-calc",
   },
   {
@@ -34,19 +39,21 @@ export const TOOLS: ToolMeta[] = [
     title: "Cron シミュレーター",
     shortTitle: "Cron シミュレーター",
     description:
-      "複雑な Cron スケジュール式を日本語で解説し、直近の実行予定時刻をシミュレーションできます。",
+      "5 フィールドの Cron 式を日本語でわかりやすく解説し、直近の実行予定時刻をシミュレーションします。",
     category: "Operations",
-    icon: "⏰",
+    iconId: "clock",
+    spec: "5-field / 日本語解説",
     href: "/cron-simulator",
   },
   {
     id: "ssl-cert-checker",
-    title: "SSL 証明書 チェッカー",
+    title: "SSL 証明書チェッカー",
     shortTitle: "SSL チェッカー",
     description:
-      "SSL 証明書の有効期限、発行元、更新までの残り日数をチェックできます。",
+      "ドメインの SSL 証明書有効期限、発行元、SANs、TLS プロトコル、証明書チェーン検証結果を確認します。",
     category: "Security",
-    icon: "🔒",
+    iconId: "shield",
+    spec: "TLS / SANs / Chain 検証",
     href: "/ssl-cert-checker",
   },
 ];
