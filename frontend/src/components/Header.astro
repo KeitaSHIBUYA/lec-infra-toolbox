@@ -1,0 +1,189 @@
+---
+import { TOOLS } from "../data/tools";
+
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<header
+  class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-50 transition-colors duration-200 border-b border-gray-200/80 dark:border-gray-700/80"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16 items-center gap-4">
+      <div class="flex items-center gap-6">
+        <a href="/" class="flex items-center shrink-0">
+          <span
+            class="font-bold text-xl text-indigo-600 dark:text-indigo-400 tracking-tight"
+          >
+            lec-infra
+          </span>
+        </a>
+
+        {/* デスクトップ向けツールナビゲーション */}
+        <nav aria-label="ツール一覧" class="hidden md:flex items-center gap-1">
+          {
+            TOOLS.map((tool) => {
+              const isActive = currentPath === tool.href;
+              return (
+                <a
+                  href={tool.href}
+                  class={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300"
+                      : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  {tool.shortTitle}
+                </a>
+              );
+            })
+          }
+        </nav>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        {/* モバイル向けツールドロップダウン */}
+        <div class="relative md:hidden" id="mobile-tools-wrapper">
+          <button
+            type="button"
+            id="mobile-tools-btn"
+            class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 text-sm font-medium transition-colors"
+            aria-expanded="false"
+            aria-controls="mobile-tools-menu"
+          >
+            ツール ▾
+          </button>
+          <div
+            id="mobile-tools-menu"
+            class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50"
+          >
+            {
+              TOOLS.map((tool) => (
+                <a
+                  href={tool.href}
+                  class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                >
+                  <span>{tool.icon}</span>
+                  <span>{tool.shortTitle}</span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        {/* GitHub リンク */}
+        <a
+          href="https://github.com/KeitaSHIBUYA/lec-infra-toolbox"
+          class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              fill-rule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+              clip-rule="evenodd"></path>
+          </svg>
+        </a>
+
+        {/* テーマ切り替えボタン */}
+        <div class="relative" id="theme-menu-wrapper">
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+            aria-label="テーマ切り替え"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+              ></path>
+            </svg>
+          </button>
+          <div
+            id="theme-menu"
+            class="hidden absolute right-0 mt-2 w-36 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50"
+          >
+            <button
+              type="button"
+              data-theme-value="light"
+              class="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+            >
+              ライト
+            </button>
+            <button
+              type="button"
+              data-theme-value="dark"
+              class="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+            >
+              ダーク
+            </button>
+            <button
+              type="button"
+              data-theme-value="system"
+              class="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+            >
+              システム
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const applyTheme = (mode) => {
+      const prefersDark = window.matchMedia(
+        "(prefers-color-scheme: dark)",
+      ).matches;
+      const isDark = mode === "dark" || (mode === "system" && prefersDark);
+      document.documentElement.classList.toggle("dark", isDark);
+      localStorage.setItem("theme", mode);
+    };
+
+    const themeBtn = document.getElementById("theme-toggle-btn");
+    const themeMenu = document.getElementById("theme-menu");
+    const themeWrapper = document.getElementById("theme-menu-wrapper");
+
+    themeBtn?.addEventListener("click", () => {
+      themeMenu?.classList.toggle("hidden");
+    });
+
+    themeMenu?.querySelectorAll("[data-theme-value]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const val = el.getAttribute("data-theme-value");
+        if (val) applyTheme(val);
+        themeMenu.classList.add("hidden");
+      });
+    });
+
+    const mobileBtn = document.getElementById("mobile-tools-btn");
+    const mobileMenu = document.getElementById("mobile-tools-menu");
+    const mobileWrapper = document.getElementById("mobile-tools-wrapper");
+
+    mobileBtn?.addEventListener("click", () => {
+      const hidden = mobileMenu?.classList.toggle("hidden");
+      mobileBtn.setAttribute("aria-expanded", String(!hidden));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (themeWrapper && !themeWrapper.contains(e.target)) {
+        themeMenu?.classList.add("hidden");
+      }
+      if (mobileWrapper && !mobileWrapper.contains(e.target)) {
+        mobileMenu?.classList.add("hidden");
+        mobileBtn?.setAttribute("aria-expanded", "false");
+      }
+    });
+  })();
+</script>

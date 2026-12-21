@@ -1,0 +1,111 @@
+---
+import CidrCalc from "../components/tools/CidrCalc";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="CIDR / サブネット計算機（IP アドレス範囲・マスク計算）"
+  description="IP アドレスと CIDR 表記からネットワークアドレス、ホスト範囲、ブロードキャストアドレス、バイナリネットマスクを即座に計算します。"
+>
+  <div class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10">
+        <h1
+          class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl"
+        >
+          CIDR / サブネット計算機
+        </h1>
+        <p class="mt-4 text-lg text-gray-500 dark:text-gray-400">
+          IP アドレスと CIDR 表記から、ネットワークアドレス、
+          <br />
+          ホスト範囲、ブロードキャストアドレスを即座に算出します。
+        </p>
+      </div>
+
+      <CidrCalc client:load />
+
+      {/* SEO / 解説コンテンツ */}
+      <div
+        class="mt-16 border-t border-gray-200 dark:border-gray-700 pt-10 text-gray-600 dark:text-gray-400 space-y-6"
+      >
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+          💡 Tips
+        </h2>
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            CIDR（サイダー）とは？
+          </h3>
+          <p>
+            CIDR (Classless Inter-Domain Routing) は、IP
+            アドレスの割り当てとルーティングを柔軟に行うための仕組みです。
+            従来のクラスフル（Class A, B,
+            C）な運用に代わり、可変長のサブネットマスクを利用することで、IP
+            アドレス空間を効率的に利用できます。
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            よく使われるサブネットマスク早見表
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead>
+                <tr class="bg-gray-100 dark:bg-gray-800">
+                  <th
+                    class="px-4 py-2 text-left text-gray-900 dark:text-white"
+                  >
+                    CIDR
+                  </th>
+                  <th
+                    class="px-4 py-2 text-left text-gray-900 dark:text-white"
+                  >
+                    サブネットマスク
+                  </th>
+                  <th
+                    class="px-4 py-2 text-left text-gray-900 dark:text-white"
+                  >
+                    ホスト数
+                  </th>
+                  <th
+                    class="px-4 py-2 text-left text-gray-900 dark:text-white"
+                  >
+                    用途例
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="text-gray-700 dark:text-gray-300">
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                  <td class="px-4 py-2 font-mono">/32</td>
+                  <td class="px-4 py-2 font-mono">255.255.255.255</td>
+                  <td class="px-4 py-2">1</td>
+                  <td class="px-4 py-2">単一ホスト（固定 IP）</td>
+                </tr>
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                  <td class="px-4 py-2 font-mono">/24</td>
+                  <td class="px-4 py-2 font-mono">255.255.255.0</td>
+                  <td class="px-4 py-2">254</td>
+                  <td class="px-4 py-2">家庭内 LAN、社内 VLAN</td>
+                </tr>
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                  <td class="px-4 py-2 font-mono">/16</td>
+                  <td class="px-4 py-2 font-mono">255.255.0.0</td>
+                  <td class="px-4 py-2">65,534</td>
+                  <td class="px-4 py-2">大規模ネットワーク、VPC 全体</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-4 text-sm">
+            AWS や Google Cloud (GCP) で VPC
+            ネットワークを設計する際、サブネットの範囲を決めるために CIDR
+            計算は必須です。
+            <br />
+            特に、VPC ピアリングや VPN 接続を行う場合は、IP
+            アドレス範囲の重複（Conflict）を避けるために正確な設計が求められます。
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

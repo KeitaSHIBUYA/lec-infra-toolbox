@@ -1,0 +1,76 @@
+---
+import LinkCard from "../components/LinkCard.astro";
+import GcpCostCalc from "../components/tools/GcpCostCalc";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Google Cloud 簡易コストシミュレーター（Cloud Run / Cloud SQL）"
+  description="Cloud Run と Cloud SQL 構成の月額費用を東京リージョン（asia-northeast1）のレートと無料枠込みで日本円に瞬時試算します。"
+>
+  <div class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10">
+        <h1
+          class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl"
+        >
+          Google Cloud 簡易コストシミュレーター
+        </h1>
+        <p class="mt-4 text-lg text-gray-500 dark:text-gray-400">
+          Cloud Run + Cloud SQL 構成の月額費用を、
+          <br />
+          東京リージョンのレートで瞬時に試算します。
+        </p>
+      </div>
+
+      <GcpCostCalc client:load />
+
+      {/* 解説コンテンツ（JS 0 KB の静的 HTML） */}
+      <div
+        class="mt-16 border-t border-gray-200 dark:border-gray-700 pt-10 text-gray-600 dark:text-gray-400 space-y-6"
+      >
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+          💡 Tips
+        </h2>
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            Cloud Run の料金体系とコスト最適化のポイント
+          </h3>
+          <p>
+            Cloud Run はサーバーレスなコンテナ実行環境ですが、その料金体系は「vCPU」「メモリ」「リクエスト数」の組み合わせで決まります。
+            <br />
+            ポイントは、<strong>アイドル時の課金がない</strong>という点と、<strong>無料枠の存在</strong>です。詳細は公式ドキュメントをご確認ください。
+          </p>
+          <LinkCard url="https://cloud.google.com/run/pricing?hl=ja" />
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            無料枠を最大限活用するには
+          </h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>Cloud Run には月間 180,000 vCPU 秒の無料枠があります。</li>
+            <li>
+              小規模な個人開発アプリや、社内ツールであれば、この無料枠内に収めることで実質
+              0 円運用が可能です。
+            </li>
+            <li>
+              当シミュレーターでは、この無料枠を自動的に控除して計算しています。
+            </li>
+          </ul>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            Cloud SQL のコストに注意
+          </h3>
+          <p>
+            Cloud Run が安く済んでも、RDB（Cloud SQL）は起動しているだけで時間課金が発生します。
+            <br />
+            開発環境では db-f1-micro を利用したり、夜間はインスタンスを停止するなどの工夫でコストを削減できます。
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

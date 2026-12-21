@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="お問い合わせ"
+  description="lec-infra Toolbox へのバグ報告・機能リクエスト・お仕事のご相談はこちらからお願いいたします。"
+>
+  <div class="max-w-3xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        お問い合わせ
+      </h1>
+      <p class="mt-4 text-gray-500 dark:text-gray-400">
+        バグ報告や機能リクエスト、お仕事のご相談はこちらからお願いいたします。
+      </p>
+    </div>
+
+    <div
+      class="bg-white dark:bg-gray-800 shadow sm:rounded-lg overflow-hidden"
+    >
+      <iframe
+        src="https://forms.gle/5Fn9agiMUwCEBtQJ7"
+        width="100%"
+        height="800"
+        class="w-full border-0"
+        title="お問い合わせフォーム"
+      >
+        読み込んでいます…
+      </iframe>
+    </div>
+  </div>
+</BaseLayout>
