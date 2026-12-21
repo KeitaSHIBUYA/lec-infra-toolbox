@@ -1,4 +1,4 @@
-export type ToolIconId = "cloud" | "network" | "clock" | "shield";
+export type ToolIconId = "cloud" | "network" | "clock" | "shield" | "layers";
 
 export interface ToolMeta {
   id: string;
@@ -12,6 +12,17 @@ export interface ToolMeta {
 }
 
 export const TOOLS: ToolMeta[] = [
+  {
+    id: "gke-ip-calc",
+    title: "GKE サブネット / IP 設計計算機",
+    shortTitle: "GKE IP 設計",
+    description:
+      "最大 Node・Pod・Service 数から GKE VPC ネイティブクラスタに必要な CIDR を逆算し、Terraform スニペットを生成します。",
+    category: "Google Cloud",
+    iconId: "layers",
+    spec: "Nodes / Pods / Services + HCL",
+    href: "/gke-ip-calc",
+  },
   {
     id: "gcp-cost-calc",
     title: "GCP 簡易コスト計算機",
