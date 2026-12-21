@@ -20,6 +20,7 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
+              - 'firebase.json'
             backend:
               - 'backend/**'
 

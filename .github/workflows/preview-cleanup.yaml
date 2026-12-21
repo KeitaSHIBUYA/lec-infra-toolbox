@@ -5,9 +5,6 @@ on:
     types:
       - closed
 
-env:
-  WORKING_DIRECTORY: frontend
-
 jobs:
   cleanup:
     name: Delete Preview Channel
@@ -41,4 +38,3 @@ jobs:
           firebase hosting:channel:delete "$CHANNEL_ID" \
             --project "${{ env.GCP_PROJECT_ID }}" \
             --force
-        working-directory: ${{ env.WORKING_DIRECTORY }}
