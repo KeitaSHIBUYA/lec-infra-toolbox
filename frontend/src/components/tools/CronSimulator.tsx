@@ -4,14 +4,23 @@ import { useMemo, useState } from "react";
 const PRESETS = [
   { label: "毎分", value: "* * * * *" },
   { label: "5分おき", value: "*/5 * * * *" },
-  { label: "毎時0分", value: "0 * * * *" },
+  { label: "毎時 0 分", value: "0 * * * *" },
   { label: "毎日 09:00", value: "0 9 * * *" },
   { label: "平日 09:00", value: "0 9 * * 1-5" },
-  { label: "毎月1日 12:00", value: "0 12 1 * *" },
+  { label: "毎月 1 日 12:00", value: "0 12 1 * *" },
+] as const;
+
+const FIELDS = [
+  { name: "分", range: "0-59" },
+  { name: "時", range: "0-23" },
+  { name: "日", range: "1-31" },
+  { name: "月", range: "1-12" },
+  { name: "曜日", range: "0-6" },
 ] as const;
 
 export default function CronSimulator() {
   const [expression, setExpression] = useState("0 9 * * *");
+  const [copied, setCopied] = useState(false);
 
   const { description, nextRuns, error } = useMemo(() => {
     const result = parseCron(expression);
@@ -31,97 +40,143 @@ export default function CronSimulator() {
     };
   }, [expression]);
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(expression.trim());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
   return (
-    <div className="bg-white dark:bg-gray-800 shadow-xl rounded-lg overflow-hidden mb-12 border border-gray-200 dark:border-gray-700">
-      <div className="p-6 sm:p-10">
-        <div className="mb-8">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Cron 式を入力
+    <div className="rounded-xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      {/* 入力エリア */}
+      <div className="p-5 sm:p-7 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <label
+            htmlFor="cron-expression"
+            className="text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+          >
+            Cron Expression (5-field)
           </label>
-          <input
-            type="text"
-            value={expression}
-            onChange={(e) => setExpression(e.target.value)}
-            className="block w-full text-2xl sm:text-3xl px-4 py-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 font-mono tracking-widest text-center shadow-inner bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            placeholder="* * * * *"
-          />
-          <div className="mt-2 text-xs text-gray-400 dark:text-gray-500 font-mono text-center flex justify-center gap-4 sm:gap-8">
-            <span>分</span>
-            <span>時</span>
-            <span>日</span>
-            <span>月</span>
-            <span>曜</span>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono border transition-colors ${
+              copied
+                ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70"
+                : "bg-zinc-50 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            }`}
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
         </div>
 
-        <div className="flex flex-wrap gap-2 justify-center mb-10">
-          {PRESETS.map((preset) => (
-            <button
-              type="button"
-              key={preset.label}
-              onClick={() => setExpression(preset.value)}
-              className="px-3 py-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-full text-sm font-medium transition-colors border border-gray-200 dark:border-gray-600"
+        <input
+          id="cron-expression"
+          type="text"
+          value={expression}
+          onChange={(e) => setExpression(e.target.value)}
+          className="block w-full text-2xl sm:text-3xl px-4 py-3.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 font-mono tracking-widest text-center tabular-nums transition-colors"
+          placeholder="* * * * *"
+        />
+
+        <div className="mt-3 grid grid-cols-5 gap-2 max-w-md mx-auto text-center">
+          {FIELDS.map((field) => (
+            <div
+              key={field.name}
+              className="rounded-md bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 py-1.5 px-1"
             >
-              {preset.label}
-            </button>
+              <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                {field.name}
+              </div>
+              <div className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
+                {field.range}
+              </div>
+            </div>
           ))}
         </div>
 
-        <div className="bg-indigo-50 dark:bg-indigo-900/30 rounded-xl p-6 sm:p-8">
-          {error ? (
-            <div className="text-center text-red-500 dark:text-red-400 font-medium flex items-center justify-center">
-              <svg
-                className="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+        <div className="mt-5 flex flex-wrap gap-1.5 justify-center">
+          {PRESETS.map((preset) => {
+            const isActive = expression.trim() === preset.value;
+            return (
+              <button
+                type="button"
+                key={preset.label}
+                onClick={() => setExpression(preset.value)}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors border ${
+                  isActive
+                    ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/70"
+                    : "bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+                }`}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              {error}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 結果エリア */}
+      <div className="bg-zinc-50/70 dark:bg-zinc-950/50 p-5 sm:p-7">
+        {error ? (
+          <div className="rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 p-4 text-sm text-rose-700 dark:text-rose-300 flex items-center gap-2.5">
+            <svg
+              className="w-4 h-4 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+              />
+            </svg>
+            <span>{error}</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between">
               <div>
-                <h3 className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 uppercase tracking-wider mb-2">
-                  スケジュール解説
+                <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
+                  Schedule Summary
                 </h3>
-                <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white leading-tight">
+                <p className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 leading-snug">
                   {description}
                 </p>
-                <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                  現在時刻で設定した場合の解釈です。
-                  <br />
-                  システム設定時はタイムゾーン（JST/UTC）にご注意ください。
-                </p>
               </div>
-
-              <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-sm border border-indigo-100 dark:border-indigo-800">
-                <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
-                  直近の実行予定 (Next Runs)
-                </h3>
-                <ul className="space-y-2">
-                  {nextRuns.map((run, idx) => (
-                    <li
-                      key={run}
-                      className="flex items-center text-sm font-mono text-gray-700 dark:text-gray-300"
-                    >
-                      <span className="w-6 text-indigo-400 font-bold">
-                        {idx + 1}.
-                      </span>
-                      {run}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <p className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                現在時刻を基準に解釈しています。Cloud Scheduler や crontab
+                設定時はタイムゾーン（JST / UTC）にご注意ください。
+              </p>
             </div>
-          )}
-        </div>
+
+            <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+              <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
+                Next Runs
+              </h3>
+              <ol className="space-y-2">
+                {nextRuns.map((run, idx) => (
+                  <li
+                    key={run}
+                    className="flex items-center gap-3 text-sm font-mono tabular-nums text-zinc-700 dark:text-zinc-300"
+                  >
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 shrink-0">
+                      {idx + 1}
+                    </span>
+                    <span>{run}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
