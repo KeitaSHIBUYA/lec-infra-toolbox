@@ -4,7 +4,10 @@ import {
   calculateHostCount,
   calculateHostRangeEnd,
   calculateHostRangeStart,
+  checkCidrOverlap,
   isValidIpAddress,
+  parseCidrInput,
+  splitSubnet,
   subnetMaskToBinary,
 } from "../cidr";
 
@@ -32,6 +35,14 @@ describe("CIDR / サブネット計算", () => {
 
     it("/0 の場合は大規模なネットワーク", () => {
       expect(calculateHostCount(0)).toBe(Math.pow(2, 32) - 2);
+    });
+
+    it("GCP VPC モードでは予約 4 IP を控除し、/30 以下は 0 を返す", () => {
+      expect(calculateHostCount(24, "gcp")).toBe(252);
+      expect(calculateHostCount(28, "gcp")).toBe(12);
+      expect(calculateHostCount(29, "gcp")).toBe(4);
+      expect(calculateHostCount(30, "gcp")).toBe(0);
+      expect(calculateHostCount(32, "gcp")).toBe(0);
     });
 
     it("範囲外の CIDR でエラーを投げる", () => {
@@ -111,6 +122,25 @@ describe("CIDR / サブネット計算", () => {
     });
   });
 
+  describe("parseCidrInput", () => {
+    it("10.0.0.0/16 形式の CIDR 表記を IP とプレフィックス長に分解できる", () => {
+      expect(parseCidrInput("10.0.0.0/16")).toEqual({
+        ip: "10.0.0.0",
+        cidr: 16,
+      });
+      expect(parseCidrInput(" 192.168.1.0 / 24 ")).toEqual({
+        ip: "192.168.1.0",
+        cidr: 24,
+      });
+    });
+
+    it("不正な形式は null を返す", () => {
+      expect(parseCidrInput("192.168.1.0")).toBeNull();
+      expect(parseCidrInput("10.0.0.0/33")).toBeNull();
+      expect(parseCidrInput("999.0.0.0/24")).toBeNull();
+    });
+  });
+
   describe("calculateCidr", () => {
     it("192.168.1.0/24 の計算結果が正しい", () => {
       const result = calculateCidr("192.168.1.0", 24);
@@ -123,6 +153,27 @@ describe("CIDR / サブネット計算", () => {
       expect(result!.hostRangeEnd).toBe("192.168.1.254");
       expect(result!.hostCount).toBe(254);
       expect(result!.binaryNetmask).toBe("11111111.11111111.11111111.00000000");
+    });
+
+    it("GCP VPC モードで先頭 2 IP・末尾 2 IP を除いた範囲と予約アドレスを返す", () => {
+      const result = calculateCidr("10.0.0.0", 24, "gcp");
+
+      expect(result).not.toBeNull();
+      expect(result!.hostCount).toBe(252);
+      expect(result!.reservedCount).toBe(4);
+      expect(result!.hostRangeStart).toBe("10.0.0.2");
+      expect(result!.hostRangeEnd).toBe("10.0.0.253");
+      expect(result!.gcpGatewayAddress).toBe("10.0.0.1");
+      expect(result!.gcpReservedLastAddress).toBe("10.0.0.254");
+      expect(result!.gcpUnsupported).toBe(false);
+    });
+
+    it("GCP VPC モードで /30 の場合は非対応フラグが立つ", () => {
+      const result = calculateCidr("10.0.0.0", 30, "gcp");
+
+      expect(result).not.toBeNull();
+      expect(result!.hostCount).toBe(0);
+      expect(result!.gcpUnsupported).toBe(true);
     });
 
     it("10.0.0.0/8 の計算結果が正しい", () => {
@@ -149,7 +200,8 @@ describe("CIDR / サブネット計算", () => {
       const result = calculateCidr("192.168.100.50", 28);
 
       expect(result).not.toBeNull();
-      // ネットワークアドレスは IP のネットワーク部分に合わせて計算される
+      expect(result!.networkAddress).toBe("192.168.100.48");
+      expect(result!.broadcastAddress).toBe("192.168.100.63");
       expect(result!.subnetMask).toBe("255.255.255.240");
       expect(result!.hostCount).toBe(14);
     });
@@ -157,6 +209,57 @@ describe("CIDR / サブネット計算", () => {
     it("無効な IP アドレスの場合は null を返す", () => {
       const result = calculateCidr("invalid", 24);
       expect(result).toBeNull();
+    });
+  });
+
+  describe("checkCidrOverlap", () => {
+    it("包含関係のある CIDR を重複と判定する", () => {
+      const res = checkCidrOverlap("10.0.0.0/16", "10.0.1.0/24");
+      expect(res.valid).toBe(true);
+      if (!res.valid) return;
+      expect(res.overlaps).toBe(true);
+      expect(res.relation).toBe("a-contains-b");
+    });
+
+    it("同一レンジの CIDR を重複と判定する", () => {
+      const res = checkCidrOverlap("192.168.1.5/24", "192.168.1.0/24");
+      expect(res.valid).toBe(true);
+      if (!res.valid) return;
+      expect(res.overlaps).toBe(true);
+      expect(res.relation).toBe("identical");
+    });
+
+    it("重複しない CIDR を disjoint と判定する", () => {
+      const res = checkCidrOverlap("10.0.0.0/24", "10.0.1.0/24");
+      expect(res.valid).toBe(true);
+      if (!res.valid) return;
+      expect(res.overlaps).toBe(false);
+      expect(res.relation).toBe("disjoint");
+    });
+
+    it("不正な CIDR 入力でエラーを返す", () => {
+      const res = checkCidrOverlap("10.0.0.0/24", "invalid");
+      expect(res.valid).toBe(false);
+    });
+  });
+
+  describe("splitSubnet", () => {
+    it("192.168.1.0/24 を /26 に 4 分割できる", () => {
+      const items = splitSubnet("192.168.1.0", 24, 26, "standard");
+      expect(items).toHaveLength(4);
+      expect(items[0].cidrNotation).toBe("192.168.1.0/26");
+      expect(items[1].cidrNotation).toBe("192.168.1.64/26");
+      expect(items[2].cidrNotation).toBe("192.168.1.128/26");
+      expect(items[3].cidrNotation).toBe("192.168.1.192/26");
+      expect(items[0].hostCount).toBe(62);
+    });
+
+    it("GCP VPC モードで分割結果のホスト数が予約 4 IP 控除される", () => {
+      const items = splitSubnet("10.0.0.0", 24, 26, "gcp");
+      expect(items).toHaveLength(4);
+      expect(items[0].hostCount).toBe(60);
+      expect(items[0].hostRangeStart).toBe("10.0.0.2");
+      expect(items[0].hostRangeEnd).toBe("10.0.0.61");
     });
   });
 });

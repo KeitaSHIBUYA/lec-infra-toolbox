@@ -5,16 +5,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="CIDR / サブネット計算機（IP アドレス範囲・マスク計算）"
-  description="IP アドレスと CIDR 表記からネットワークアドレス、ホスト範囲、ブロードキャストアドレス、バイナリネットマスクを即座に計算します。"
+  title="CIDR / サブネット計算機（GCP VPC 予約 4 IP・重複チェック・分割対応）"
+  description="IP アドレスと CIDR 表記からネットワーク範囲・ホスト数・バイナリネットマスクを計算。GCP VPC 予約 4 IP 控除モード、CIDR 重複（Conflict）チェック、サブネット分割に対応します。"
 >
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <ToolPageHeader
       title="CIDR / サブネット計算機"
-      description="IP アドレスと CIDR 表記から、ネットワークアドレス・ホスト範囲・ブロードキャストアドレス・バイナリネットマスクを即座に算出します。"
+      description="10.0.0.0/16 の一括ペーストから、GCP VPC 予約 4 IP 控除・CIDR 重複チェック・サブネット分割までを即座に計算します。"
       category="Network"
       iconId="network"
-      badge="IPv4"
+      badge="IPv4 / GCP VPC"
     />
 
     <CidrCalc client:load />
@@ -35,13 +35,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <div class="space-y-6 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
         <div class="space-y-3">
           <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-            CIDR（サイダー）とは？
+            Google Cloud (GCP) VPC の予約 4 IP に注意
           </h3>
           <p>
-            CIDR (Classless Inter-Domain Routing) は、IP
-            アドレスの割り当てとルーティングを柔軟に行うための仕組みです。従来のクラスフル（Class
-            A, B, C）な運用に代わり、可変長のサブネットマスクを利用することで、IP
-            アドレス空間を効率的に利用できます。
+            一般的な RFC 標準のサブネットでは先頭（ネットワーク）と末尾（ブロードキャスト）の
+            2 IP が予約されますが、Google Cloud の VPC サブネットではさらに
+            2 番目の IP（デフォルトゲートウェイ）と最後から 2 番目の IP（Google
+            予約）を含めた <strong>計 4 IP</strong> が利用不可となります。たとえば
+            <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">/24</code>
+            の実効ホスト数は 254 ではなく <strong>252</strong>、最小サブネットの
+            <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">/29</code>
+            は <strong>4</strong> です。
           </p>
         </div>
 
@@ -66,7 +70,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
                   <th
                     class="px-4 py-2.5 text-left text-xs font-semibold text-zinc-700 dark:text-zinc-300"
                   >
-                    Hosts
+                    標準 / GCP VPC
                   </th>
                   <th
                     class="px-4 py-2.5 text-left text-xs font-semibold text-zinc-700 dark:text-zinc-300"
@@ -78,13 +82,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
               <tbody class="divide-y divide-zinc-200/80 dark:divide-zinc-800 bg-white dark:bg-zinc-900/40 text-zinc-700 dark:text-zinc-300">
                 <tr>
                   <td class="px-4 py-2.5 font-medium text-blue-600 dark:text-blue-400 tabular-nums">
-                    /32
+                    /29
                   </td>
                   <td class="px-4 py-2.5 tabular-nums">
-                    255.255.255.255
+                    255.255.255.248
                   </td>
-                  <td class="px-4 py-2.5 tabular-nums">1</td>
-                  <td class="px-4 py-2.5">単一ホスト（固定 IP）</td>
+                  <td class="px-4 py-2.5 tabular-nums">6 / 4</td>
+                  <td class="px-4 py-2.5">GCP VPC 最小サブネット</td>
                 </tr>
                 <tr>
                   <td class="px-4 py-2.5 font-medium text-blue-600 dark:text-blue-400 tabular-nums">
@@ -93,8 +97,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
                   <td class="px-4 py-2.5 tabular-nums">
                     255.255.255.0
                   </td>
-                  <td class="px-4 py-2.5 tabular-nums">254</td>
-                  <td class="px-4 py-2.5">家庭内 LAN、社内 VLAN</td>
+                  <td class="px-4 py-2.5 tabular-nums">254 / 252</td>
+                  <td class="px-4 py-2.5">標準サブネット、社内 VLAN</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-medium text-blue-600 dark:text-blue-400 tabular-nums">
+                    /20
+                  </td>
+                  <td class="px-4 py-2.5 tabular-nums">
+                    255.255.240.0
+                  </td>
+                  <td class="px-4 py-2.5 tabular-nums">4,094 / 4,092</td>
+                  <td class="px-4 py-2.5">GCP デフォルト VPC の各リージョン</td>
                 </tr>
                 <tr>
                   <td class="px-4 py-2.5 font-medium text-blue-600 dark:text-blue-400 tabular-nums">
@@ -103,7 +117,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
                   <td class="px-4 py-2.5 tabular-nums">
                     255.255.0.0
                   </td>
-                  <td class="px-4 py-2.5 tabular-nums">65,534</td>
+                  <td class="px-4 py-2.5 tabular-nums">65,534 / 65,532</td>
                   <td class="px-4 py-2.5">大規模ネットワーク、VPC 全体</td>
                 </tr>
               </tbody>
@@ -111,9 +125,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </div>
           <p class="mt-4 text-sm">
             AWS や Google Cloud (GCP) で VPC
-            ネットワークを設計する際、サブネットの範囲を決めるために CIDR
-            計算は必須です。特に、VPC ピアリングや VPN 接続を行う場合は、IP
-            アドレス範囲の重複（Conflict）を避けるために正確な設計が求められます。
+            ネットワークを設計する際、VPC ピアリングや VPN 接続では IP
+            アドレス範囲の重複（Conflict）を避ける必要があります。上部の「CIDR
+            重複チェック」や「サブネット分割一覧」を設計レビューにご活用ください。
           </p>
         </div>
       </div>
