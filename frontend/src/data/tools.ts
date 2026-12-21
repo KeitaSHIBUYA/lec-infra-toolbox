@@ -39,10 +39,10 @@ export const TOOLS: ToolMeta[] = [
     title: "CIDR / サブネット計算機",
     shortTitle: "CIDR 計算",
     description:
-      "IP アドレスとプレフィックス長からネットワーク範囲、ホスト数、バイナリネットマスクを即座に算出します。",
+      "CIDR の一括ペーストから GCP VPC 予約 4 IP 控除、重複（Conflict）チェック、サブネット分割までを即座に算出します。",
     category: "Network",
     iconId: "network",
-    spec: "IPv4 / Binary Mask",
+    spec: "IPv4 / GCP VPC / 重複チェック",
     href: "/cidr-calc",
   },
   {
