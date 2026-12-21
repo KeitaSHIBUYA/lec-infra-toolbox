@@ -1,12 +1,40 @@
 // Cron シミュレーターユーティリティ
 
-import parser from "cron-parser";
+import { CronExpressionParser } from "cron-parser";
 import cronstrue from "cronstrue/i18n";
 
 export type CronTimeZone = "Asia/Tokyo" | "UTC";
 
 export const DEFAULT_CRON_EXPRESSION = "0 9 * * *";
 export const DEFAULT_CRON_TIMEZONE: CronTimeZone = "Asia/Tokyo";
+
+type CronstrueToString = typeof cronstrue.toString;
+type CronstrueModule = {
+  toString?: CronstrueToString;
+  default?: { toString?: CronstrueToString };
+};
+
+/**
+ * Vite 8 (Rolldown) の CJS/ESM interop で default import が module.exports オブジェクトの
+ * まま渡されるケースにも対応して cronstrue.toString を解決する
+ */
+function getCronstrueToString(): CronstrueToString {
+  const mod = cronstrue as unknown as CronstrueModule;
+  if (
+    typeof mod.toString === "function" &&
+    mod.toString !== Object.prototype.toString
+  ) {
+    return mod.toString.bind(mod);
+  }
+  if (
+    mod.default &&
+    typeof mod.default.toString === "function" &&
+    mod.default.toString !== Object.prototype.toString
+  ) {
+    return mod.default.toString.bind(mod.default);
+  }
+  throw new Error("cronstrue.toString is not available");
+}
 
 export interface CronParseResult {
   description: string;
@@ -271,7 +299,8 @@ function cleanupCronstrueJa(raw: string): string {
  * @throws 無効な Cron 式の場合
  */
 export function describeCron(expression: string): string {
-  const fallback = cronstrue.toString(expression, {
+  const toStringFn = getCronstrueToString();
+  const fallback = toStringFn(expression, {
     locale: "ja",
     use24HourTimeFormat: true,
   });
@@ -284,7 +313,8 @@ export function describeCron(expression: string): string {
  * @returns 英語での説明
  */
 export function describeCronEn(expression: string): string {
-  return cronstrue.toString(expression, {
+  const toStringFn = getCronstrueToString();
+  return toStringFn(expression, {
     locale: "en",
     use24HourTimeFormat: true,
     verbose: true,
@@ -309,7 +339,7 @@ export function getNextRuns(
   const options: { currentDate?: Date; tz?: string } = {};
   if (baseDate) options.currentDate = baseDate;
   if (timeZone) options.tz = timeZone;
-  const interval = parser.parse(expression, options);
+  const interval = CronExpressionParser.parse(expression, options);
 
   const runs: Date[] = [];
   for (let i = 0; i < count; i++) {
@@ -343,7 +373,12 @@ export function parseCron(
 
   try {
     const description = describeCron(expression);
-    const descriptionEn = describeCronEn(expression);
+    let descriptionEn = "";
+    try {
+      descriptionEn = describeCronEn(expression);
+    } catch {
+      descriptionEn = "";
+    }
     const nextRuns = getNextRuns(expression, count, baseDate, timeZone);
 
     return {
@@ -379,7 +414,7 @@ export function isValidCronExpression(expression: string): boolean {
   }
 
   try {
-    parser.parse(expression);
+    CronExpressionParser.parse(expression);
     return true;
   } catch {
     return false;

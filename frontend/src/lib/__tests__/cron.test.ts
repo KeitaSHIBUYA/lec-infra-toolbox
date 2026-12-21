@@ -136,6 +136,22 @@ describe("Cron シミュレーター", () => {
       expect(result.nextRuns).toHaveLength(5);
     });
 
+    it("Asia/Tokyo と UTC のタイムゾーン指定付きでデフォルト式を解析できる", () => {
+      const baseDate = new Date("2026-01-12T00:00:00Z");
+
+      const jstResult = parseCron("0 9 * * *", 5, baseDate, "Asia/Tokyo");
+      expect(jstResult.error).toBeNull();
+      expect(jstResult.description).toBe("毎日 09:00 に実行");
+      expect(jstResult.descriptionEn).toContain("09:00");
+      expect(jstResult.nextRuns).toHaveLength(5);
+
+      const utcResult = parseCron("0 0 * * *", 5, baseDate, "UTC");
+      expect(utcResult.error).toBeNull();
+      expect(utcResult.description).toBe("毎日 00:00 に実行");
+      expect(utcResult.descriptionEn).toContain("00:00");
+      expect(utcResult.nextRuns).toHaveLength(5);
+    });
+
     it("空の Cron 式でエラーを返す", () => {
       const result = parseCron("");
 
