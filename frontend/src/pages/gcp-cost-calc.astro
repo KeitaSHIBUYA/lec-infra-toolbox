@@ -6,13 +6,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="Google Cloud 簡易コストシミュレーター（Cloud Run / Cloud SQL）"
-  description="Cloud Run と Cloud SQL 構成の月額費用を東京リージョン（asia-northeast1）のレートと無料枠込みで日本円に瞬時試算します。"
+  title="Google Cloud 簡易コストシミュレーター（Cloud Run / Cloud SQL HA / NAT・LB）"
+  description="Cloud Run・Cloud SQL（HA / バックアップ）・Cloud NAT・External ALB・Egress の月額費用を東京リージョン単価と自由な為替レートで日本円試算します。"
 >
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <ToolPageHeader
       title="Google Cloud 簡易コストシミュレーター"
-      description="Cloud Run + Cloud SQL 構成の月額費用を、東京リージョン（asia-northeast1）のレートと無料枠込みで瞬時に試算します。"
+      description="Cloud Run + Cloud SQL（HA・バックアップ）に加え、実務で見積もり漏れしやすい Cloud NAT・External ALB・Egress を為替レート変更付きで瞬時に試算します。"
       category="Google Cloud"
       iconId="cloud"
       badge="asia-northeast1"
@@ -29,54 +29,57 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           Reference &amp; tips
         </span>
         <h2 class="mt-1 text-xl font-bold text-zinc-950 dark:text-zinc-50">
-          コスト設計のチェックポイント
+          SRE が押さえておきたい Google Cloud コスト設計のポイント
         </h2>
       </div>
 
       <div class="space-y-6 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
         <div class="space-y-3">
           <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-            Cloud Run の料金体系とコスト最適化のポイント
+            1. Cloud Run の無料枠と「月 ¥0 運用」の境界線
           </h3>
           <p>
-            Cloud Run はサーバーレスなコンテナ実行環境ですが、料金体系は「vCPU」「メモリ」「リクエスト数」の組み合わせで決まります。ポイントは、<strong
-              class="text-zinc-900 dark:text-zinc-100"
-              >アイドル時の課金がない</strong
-            >という点と、<strong class="text-zinc-900 dark:text-zinc-100"
-              >無料枠の存在</strong
-            >です。詳細は公式ドキュメントをご確認ください。
+            Cloud Run はリクエスト処理中のみ課金され、月間
+            <strong>180,000 vCPU 秒・360,000 GiB 秒・200 万リクエスト</strong>の無料枠があります。
+            小規模 API や社内ツールであれば無料枠内で実質 ¥0 運用が可能です。
+            上部の無料枠消化ゲージで、どの指標が先に上限へ達するかを確認しながら vCPU・メモリ・レイテンシを調整できます。
           </p>
           <LinkCard url="https://cloud.google.com/run/pricing?hl=ja" />
         </div>
 
         <div class="space-y-3">
           <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-            無料枠を最大限活用するには
-          </h3>
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li>Cloud Run には月間 180,000 vCPU 秒の無料枠があります。</li>
-            <li>
-              小規模な個人開発アプリや社内ツールであれば、この無料枠内に収めることで実質
-              0 円運用が可能です。
-            </li>
-            <li>
-              当シミュレーターでは、この無料枠を自動的に控除して計算しています。
-            </li>
-          </ul>
-        </div>
-
-        <div class="space-y-3">
-          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-            Cloud SQL のコストに注意
+            2. Cloud SQL は「常時起動 + HA（2 倍）」が最大の固定費になりやすい
           </h3>
           <p>
-            Cloud Run が安く済んでも、RDB（Cloud SQL）は起動しているだけで時間課金が発生します。開発環境では
+            Cloud SQL はリクエストがなくても 24 時間課金されます。本番環境で
+            <strong>Regional HA</strong> を有効化するとコンピュートと SSD ストレージ料金が
+            <strong>2 倍</strong>になるため、開発・検証環境では Single Zone（HA オフ）や
             <code
               class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-xs"
               >db-f1-micro</code
             >
-            を利用したり、夜間はインスタンスを停止するなどの工夫でコストを削減できます。
+            を選び、Cloud Scheduler 等で夜間停止するだけでも月額を大きく圧縮できます。
           </p>
+          <LinkCard url="https://cloud.google.com/sql/pricing?hl=ja" />
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            3. Cloud NAT / Load Balancer / Egress の「見えない固定費」に注意
+          </h3>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>
+              <strong>Cloud NAT</strong>: 外部 API 連携で固定送信元 IP が必要な場合によく使われますが、ゲートウェイ自体の時間課金だけで月額約 $32（約 ¥4,800）が発生します。
+            </li>
+            <li>
+              <strong>External Application Load Balancer</strong>: カスタムドメイン + Cloud Armor 等で導入すると、最初の 5 ルールだけで月額約 $18.25（約 ¥2,700）の固定費がかかります。Cloud Run のカスタムドメインマッピングで足りる要件では省略を検討できます。
+            </li>
+            <li>
+              <strong>Internet Egress</strong>: 静的アセットや大容量レスポンスを直接返すと転送量課金が膨らみます。Cloud CDN や Cloudflare 等のキャッシュ層を挟むことで大幅に削減できます。
+            </li>
+          </ul>
+          <LinkCard url="https://cloud.google.com/vpc/network-pricing?hl=ja" />
         </div>
       </div>
     </section>

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   calculateCloudRunCost,
   calculateCloudSqlCost,
+  calculateNetworkCost,
+  calculateRunFreeTierUsage,
   calculateTotalGcpCost,
+  DEFAULT_NETWORK_PARAMS,
+  HOURS_PER_MONTH,
   PRICING,
   USD_JPY,
 } from "../gcp-cost";
@@ -21,23 +25,12 @@ describe("GCP コスト計算", () => {
     });
 
     it("無料枠を超えた場合は正しくコストを計算する", () => {
-      // 10,000,000 リクエスト × 1秒 = 10,000,000 vCPU秒 (無料枠 180,000 を大きく超える)
       const result = calculateCloudRunCost({
         cpu: 1,
         memory: 1,
         requests: 10000000, // 1000万リクエスト
         duration: 1000, // 1秒
       });
-
-      // 計算検証:
-      // totalSeconds = 10,000,000 * 1 = 10,000,000秒
-      // vCpuSeconds = 10,000,000 * 1 = 10,000,000
-      // memoryGbSeconds = 10,000,000 * 1 = 10,000,000
-      // billableCpu = 10,000,000 - 180,000 = 9,820,000
-      // billableMem = 10,000,000 - 360,000 = 9,640,000
-      // billableReq = 10,000,000 - 2,000,000 = 8,000,000
-      // costUsd = 9,820,000 * 0.000024 + 9,640,000 * 0.0000025 + 8 * 0.4
-      //         = 235.68 + 24.1 + 3.2 = 262.98
 
       const expectedCpu = 9820000 * PRICING.cloudRun.cpu;
       const expectedMem = 9640000 * PRICING.cloudRun.memory;
@@ -66,11 +59,25 @@ describe("GCP コスト計算", () => {
         duration: 0,
       });
 
-      // vCPU秒とメモリ秒は 0 だが、リクエスト課金のみ発生
-      // billableReq = 5,000,000 - 2,000,000 = 3,000,000
       const expected = (3000000 / 1000000) * PRICING.cloudRun.request;
 
       expect(result).toBeCloseTo(expected, 4);
+    });
+  });
+
+  describe("calculateRunFreeTierUsage", () => {
+    it("無料枠の消化率をパーセンテージで返す", () => {
+      // 1,000,000 req * 0.18s * 1 vCPU = 180,000 vCPU-sec -> 100%
+      const usage = calculateRunFreeTierUsage({
+        cpu: 1,
+        memory: 1,
+        requests: 1000000,
+        duration: 180,
+      });
+
+      expect(usage.cpuPct).toBe(100);
+      expect(usage.memoryPct).toBe(50);
+      expect(usage.requestsPct).toBe(50);
     });
   });
 
@@ -92,9 +99,9 @@ describe("GCP コスト計算", () => {
         storageGb: 10,
       });
 
-      // 730時間 * 0.013 + 10GB * 0.17 = 9.49 + 1.7 = 11.19 USD
       const expected =
-        730 * PRICING.cloudSql.micro + 10 * PRICING.cloudSql.storage;
+        HOURS_PER_MONTH * PRICING.cloudSql.micro +
+        10 * PRICING.cloudSql.storage;
 
       expect(result).toBeCloseTo(expected, 4);
     });
@@ -107,7 +114,8 @@ describe("GCP コスト計算", () => {
       });
 
       const expected =
-        730 * PRICING.cloudSql.small + 50 * PRICING.cloudSql.storage;
+        HOURS_PER_MONTH * PRICING.cloudSql.small +
+        50 * PRICING.cloudSql.storage;
 
       expect(result).toBeCloseTo(expected, 4);
     });
@@ -120,9 +128,33 @@ describe("GCP コスト計算", () => {
       });
 
       const expected =
-        730 * PRICING.cloudSql.medium + 100 * PRICING.cloudSql.storage;
+        HOURS_PER_MONTH * PRICING.cloudSql.medium +
+        100 * PRICING.cloudSql.storage;
 
       expect(result).toBeCloseTo(expected, 4);
+    });
+
+    it("HA 有効時はコンピュートと SSD ストレージが 2 倍になり、バックアップ容量は 1 倍で加算される", () => {
+      const single = calculateCloudSqlCost({
+        enabled: true,
+        type: "custom-2-7680",
+        storageGb: 50,
+        ha: false,
+        backupGb: 0,
+      });
+
+      const withHaAndBackup = calculateCloudSqlCost({
+        enabled: true,
+        type: "custom-2-7680",
+        storageGb: 50,
+        ha: true,
+        backupGb: 20,
+      });
+
+      expect(withHaAndBackup).toBeCloseTo(
+        single * 2 + 20 * PRICING.cloudSql.backup,
+        4,
+      );
     });
 
     it("ストレージが 0 の場合はインスタンス料金のみ", () => {
@@ -132,9 +164,48 @@ describe("GCP コスト計算", () => {
         storageGb: 0,
       });
 
-      const expected = 730 * PRICING.cloudSql.micro;
+      const expected = HOURS_PER_MONTH * PRICING.cloudSql.micro;
 
       expect(result).toBeCloseTo(expected, 4);
+    });
+  });
+
+  describe("calculateNetworkCost", () => {
+    it("すべてオフ・Egress 1 GB 以下なら 0 を返す", () => {
+      const res = calculateNetworkCost({
+        ...DEFAULT_NETWORK_PARAMS,
+        egressGb: 1,
+      });
+      expect(res.totalUsd).toBe(0);
+    });
+
+    it("Cloud NAT・External ALB・Internet Egress を正しく計算する", () => {
+      const res = calculateNetworkCost({
+        cloudNatEnabled: true,
+        cloudNatDataGb: 100,
+        loadBalancerEnabled: true,
+        lbForwardingRules: 6, // 5 ルール基本 + 1 追加ルール
+        lbDataGb: 200,
+        egressGb: 51, // 1 GB 無料枠控除 -> 50 GB 課金
+      });
+
+      const expectedNat =
+        PRICING.network.cloudNatGatewayPerHour * HOURS_PER_MONTH +
+        100 * PRICING.network.cloudNatDataPerGb;
+      const expectedLb =
+        (PRICING.network.lbBaseRulesPerHour +
+          PRICING.network.lbExtraRulePerHour) *
+          HOURS_PER_MONTH +
+        200 * PRICING.network.lbDataPerGb;
+      const expectedEgress = 50 * PRICING.network.egressPerGb;
+
+      expect(res.natUsd).toBeCloseTo(expectedNat, 4);
+      expect(res.lbUsd).toBeCloseTo(expectedLb, 4);
+      expect(res.egressUsd).toBeCloseTo(expectedEgress, 4);
+      expect(res.totalUsd).toBeCloseTo(
+        expectedNat + expectedLb + expectedEgress,
+        4,
+      );
     });
   });
 
@@ -146,7 +217,9 @@ describe("GCP コスト計算", () => {
       );
 
       expect(result.sql).toBe(0);
+      expect(result.network).toBe(0);
       expect(result.total).toBe(result.run);
+      expect(result.isFreeTierEligible).toBe(true);
       expect(result.currency).toBe("JPY");
     });
 
@@ -160,13 +233,31 @@ describe("GCP コスト計算", () => {
       expect(result.currency).toBe("JPY");
     });
 
+    it("為替レートを変更すると JPY 換算額に即座に反映される", () => {
+      const at150 = calculateTotalGcpCost(
+        { cpu: 1, memory: 0.5, requests: 100000, duration: 100 },
+        { enabled: true, type: "micro", storageGb: 10 },
+        DEFAULT_NETWORK_PARAMS,
+        150,
+      );
+      const at160 = calculateTotalGcpCost(
+        { cpu: 1, memory: 0.5, requests: 100000, duration: 100 },
+        { enabled: true, type: "micro", storageGb: 10 },
+        DEFAULT_NETWORK_PARAMS,
+        160,
+      );
+
+      expect(at150.usdJpy).toBe(150);
+      expect(at160.usdJpy).toBe(160);
+      expect(at160.total).toBeGreaterThan(at150.total);
+    });
+
     it("結果が JPY で丸められている", () => {
       const result = calculateTotalGcpCost(
         { cpu: 2, memory: 2, requests: 5000000, duration: 500 },
         { enabled: true, type: "small", storageGb: 25 },
       );
 
-      // 結果が整数であることを確認
       expect(Number.isInteger(result.run)).toBe(true);
       expect(Number.isInteger(result.sql)).toBe(true);
       expect(Number.isInteger(result.total)).toBe(true);
@@ -178,13 +269,13 @@ describe("GCP コスト計算", () => {
         { enabled: true, type: "micro", storageGb: 10 },
       );
 
-      // Cloud Run は無料枠内なので 0
       expect(result.run).toBe(0);
-      // Cloud SQL のコストのみ
       const expectedSqlUsd =
-        730 * PRICING.cloudSql.micro + 10 * PRICING.cloudSql.storage;
+        HOURS_PER_MONTH * PRICING.cloudSql.micro +
+        10 * PRICING.cloudSql.storage;
       expect(result.sql).toBe(Math.round(expectedSqlUsd * USD_JPY));
       expect(result.total).toBe(result.sql);
+      expect(result.isFreeTierEligible).toBe(false);
     });
   });
 });

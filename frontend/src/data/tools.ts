@@ -28,10 +28,10 @@ export const TOOLS: ToolMeta[] = [
     title: "GCP 簡易コスト計算機",
     shortTitle: "GCP コスト計算",
     description:
-      "Cloud Run・Cloud SQL 構成の月額概算コストを、東京リージョンのレートと無料枠込みで日本円試算します。",
+      "Cloud Run・Cloud SQL（HA・バックアップ）・Cloud NAT・LB・Egress の月額概算を、為替変更と無料枠込みで試算します。",
     category: "Google Cloud",
     iconId: "cloud",
-    spec: "asia-northeast1 / 無料枠控除",
+    spec: "Cloud Run / SQL HA / NAT・LB",
     href: "/gcp-cost-calc",
   },
   {
