@@ -72,22 +72,22 @@ const changelog: ChangelogEntry[] = [
 
 const typeLabels: Record<ChangeType, { label: string; color: string }> = {
   new: {
-    label: "NEW",
+    label: "New",
     color:
       "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70",
   },
   update: {
-    label: "UPDATE",
+    label: "Update",
     color:
       "bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70",
   },
   fix: {
-    label: "FIX",
+    label: "Fix",
     color:
       "bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70",
   },
   remove: {
-    label: "REMOVE",
+    label: "Remove",
     color:
       "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70",
   },
@@ -100,9 +100,7 @@ const typeLabels: Record<ChangeType, { label: string; color: string }> = {
 >
   <div class="max-w-3xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
     <div class="mb-10">
-      <span
-        class="text-xs font-mono font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400"
-      >
+      <span class="text-xs font-medium text-blue-600 dark:text-blue-400">
         Changelog
       </span>
       <h1 class="mt-1 text-2xl sm:text-3xl font-bold text-zinc-950 dark:text-zinc-50">
@@ -118,11 +116,11 @@ const typeLabels: Record<ChangeType, { label: string; color: string }> = {
         changelog.map((entry) => (
           <div class="rounded-xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6">
             <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-              <time class="text-sm font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums">
+              <time class="text-sm font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums">
                 {entry.date}
               </time>
               {entry.version && (
-                <span class="px-2 py-0.5 text-xs font-mono font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 rounded-md">
+                <span class="px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 rounded-md tabular-nums">
                   v{entry.version}
                 </span>
               )}
@@ -131,7 +129,7 @@ const typeLabels: Record<ChangeType, { label: string; color: string }> = {
               {entry.changes.map((change) => (
                 <li class="flex items-start gap-2.5 text-sm">
                   <span
-                    class={`px-2 py-0.5 text-[11px] font-mono font-medium rounded border shrink-0 mt-0.5 ${typeLabels[change.type].color}`}
+                    class={`px-2 py-0.5 text-xs font-medium rounded border shrink-0 mt-0.5 ${typeLabels[change.type].color}`}
                   >
                     {typeLabels[change.type].label}
                   </span>

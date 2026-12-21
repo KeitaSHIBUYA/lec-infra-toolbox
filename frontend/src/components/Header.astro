@@ -13,10 +13,10 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
       <div class="flex items-center gap-6 min-w-0">
         <a href="/" class="flex items-center gap-2.5 shrink-0 group">
           <span
-            class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 font-mono text-xs font-semibold tracking-tight group-hover:bg-blue-600 dark:group-hover:bg-blue-400 transition-colors"
+            class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold tracking-tight group-hover:bg-blue-600 dark:group-hover:bg-blue-400 transition-colors"
             aria-hidden="true"
           >
-            &gt;_
+            LI
           </span>
           <span class="flex items-baseline gap-1.5">
             <span
@@ -25,9 +25,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
               lec-infra
             </span>
             <span
-              class="text-xs font-mono text-zinc-400 dark:text-zinc-500 hidden sm:inline"
+              class="text-xs text-zinc-400 dark:text-zinc-500 hidden sm:inline"
             >
-              / toolbox
+              / Toolbox
             </span>
           </span>
         </a>
@@ -176,7 +176,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
               <span>ライト</span>
               <span
                 data-theme-check="light"
-                class="hidden text-blue-600 dark:text-blue-400 font-mono"
+                class="hidden text-blue-600 dark:text-blue-400"
               >
                 ✓
               </span>
@@ -189,7 +189,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
               <span>ダーク</span>
               <span
                 data-theme-check="dark"
-                class="hidden text-blue-600 dark:text-blue-400 font-mono"
+                class="hidden text-blue-600 dark:text-blue-400"
               >
                 ✓
               </span>
@@ -202,7 +202,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
               <span>システム</span>
               <span
                 data-theme-check="system"
-                class="hidden text-blue-600 dark:text-blue-400 font-mono"
+                class="hidden text-blue-600 dark:text-blue-400"
               >
                 ✓
               </span>
