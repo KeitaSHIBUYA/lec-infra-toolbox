@@ -13,18 +13,18 @@ const ogp = await fetchOgp(url);
   href={url}
   target="_blank"
   rel="noopener noreferrer"
-  class="not-prose flex items-stretch gap-0 mt-4 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/60 transition-colors shadow-sm hover:shadow-md overflow-hidden group"
+  class="not-prose flex items-stretch gap-0 mt-4 border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900/60 hover:border-blue-500/50 dark:hover:border-blue-400/50 hover:bg-zinc-50/70 dark:hover:bg-zinc-900 transition-all overflow-hidden group"
 >
   <div class="flex-1 p-4 min-w-0 flex flex-col justify-between">
     <div>
       <h4
-        class="font-semibold text-gray-900 dark:text-white line-clamp-2 text-sm sm:text-base group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"
+        class="font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2 text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
       >
         {ogp.title}
       </h4>
       {
         ogp.description && (
-          <p class="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
+          <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
             {ogp.description}
           </p>
         )
@@ -36,14 +36,14 @@ const ogp = await fetchOgp(url);
           <img
             src={ogp.logo}
             alt=""
-            width="16"
-            height="16"
+            width="14"
+            height="14"
             loading="lazy"
-            class="flex-shrink-0 rounded"
+            class="flex-shrink-0 rounded-sm"
           />
         )
       }
-      <span class="text-xs text-gray-400 dark:text-gray-500 truncate">
+      <span class="text-xs font-mono text-zinc-400 dark:text-zinc-500 truncate">
         {ogp.domain}
       </span>
     </div>
@@ -51,7 +51,7 @@ const ogp = await fetchOgp(url);
 
   {
     ogp.image && (
-      <div class="w-32 sm:w-48 flex-shrink-0 bg-gray-100 dark:bg-gray-700 relative">
+      <div class="w-28 sm:w-44 flex-shrink-0 bg-zinc-100 dark:bg-zinc-800 border-l border-zinc-200/70 dark:border-zinc-800 relative">
         <img
           src={ogp.image}
           alt=""

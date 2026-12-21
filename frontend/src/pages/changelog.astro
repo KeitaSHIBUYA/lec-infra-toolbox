@@ -14,6 +14,22 @@ type ChangelogEntry = {
 
 const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-22",
+    version: "2.1.0",
+    changes: [
+      {
+        type: "update",
+        description:
+          "サイト全体の UI/UX をモダンな SRE ツールデザインへ刷新（モノクローム＋ブルーアクセント、SVG アイコン統一、プリセット・コピー操作強化）",
+      },
+      {
+        type: "update",
+        description:
+          "SSL 証明書チェッカーに証明書チェーン・ホスト名検証、SANs・TLS バージョン表示を追加",
+      },
+    ],
+  },
+  {
     date: "2026-12-21",
     version: "2.0.0",
     changes: [
@@ -57,20 +73,23 @@ const changelog: ChangelogEntry[] = [
 const typeLabels: Record<ChangeType, { label: string; color: string }> = {
   new: {
     label: "NEW",
-    color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+    color:
+      "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70",
   },
   update: {
     label: "UPDATE",
-    color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
+    color:
+      "bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70",
   },
   fix: {
     label: "FIX",
     color:
-      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
+      "bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70",
   },
   remove: {
     label: "REMOVE",
-    color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+    color:
+      "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70",
   },
 };
 ---
@@ -80,36 +99,43 @@ const typeLabels: Record<ChangeType, { label: string; color: string }> = {
   description="lec-infra Toolbox の更新履歴・リリースノートです。"
 >
   <div class="max-w-3xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-      更新履歴
-    </h1>
-    <p class="text-gray-600 dark:text-gray-400 mb-8">
-      lec-infra Toolbox の機能追加・改善・修正の履歴です。
-    </p>
+    <div class="mb-10">
+      <span
+        class="text-xs font-mono font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400"
+      >
+        Changelog
+      </span>
+      <h1 class="mt-1 text-2xl sm:text-3xl font-bold text-zinc-950 dark:text-zinc-50">
+        更新履歴
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
+        lec-infra Toolbox の機能追加・改善・修正の履歴です。
+      </p>
+    </div>
 
-    <div class="space-y-8">
+    <div class="space-y-6">
       {
         changelog.map((entry) => (
-          <div class="border-l-4 border-indigo-500 pl-4 py-2">
-            <div class="flex items-center gap-3 mb-3">
-              <time class="text-lg font-semibold text-gray-900 dark:text-white">
+          <div class="rounded-xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6">
+            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+              <time class="text-sm font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums">
                 {entry.date}
               </time>
               {entry.version && (
-                <span class="px-2 py-1 text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300 rounded">
+                <span class="px-2 py-0.5 text-xs font-mono font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 rounded-md">
                   v{entry.version}
                 </span>
               )}
             </div>
-            <ul class="space-y-2">
+            <ul class="space-y-2.5">
               {entry.changes.map((change) => (
-                <li class="flex items-start gap-2">
+                <li class="flex items-start gap-2.5 text-sm">
                   <span
-                    class={`px-2 py-0.5 text-xs font-medium rounded shrink-0 ${typeLabels[change.type].color}`}
+                    class={`px-2 py-0.5 text-[11px] font-mono font-medium rounded border shrink-0 mt-0.5 ${typeLabels[change.type].color}`}
                   >
                     {typeLabels[change.type].label}
                   </span>
-                  <span class="text-gray-700 dark:text-gray-300">
+                  <span class="text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     {change.description}
                   </span>
                 </li>
