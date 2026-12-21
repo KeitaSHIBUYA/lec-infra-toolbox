@@ -9,31 +9,34 @@ import {
 
 describe("Cron シミュレーター", () => {
   describe("describeCron", () => {
-    it("毎分を正しく説明する", () => {
-      const result = describeCron("* * * * *");
-      expect(result).toContain("毎分");
+    it("毎分を自然な日本語で説明する", () => {
+      expect(describeCron("* * * * *")).toBe("毎分実行");
     });
 
-    it("毎日 9:00 を正しく説明する", () => {
-      const result = describeCron("0 9 * * *");
-      expect(result).toContain("9");
-      expect(result).toContain("0");
+    it("毎日 09:00 を自然な日本語で説明する", () => {
+      expect(describeCron("0 9 * * *")).toBe("毎日 09:00 に実行");
     });
 
-    it("5分おきを正しく説明する", () => {
-      const result = describeCron("*/5 * * * *");
-      expect(result).toContain("5");
+    it("5 分おきを自然な日本語で説明する", () => {
+      expect(describeCron("*/5 * * * *")).toBe("5 分ごとに実行");
     });
 
-    it("平日のスケジュールを正しく説明する", () => {
-      const result = describeCron("0 9 * * 1-5");
-      expect(result).toBeTruthy();
+    it("毎時 0 分を自然な日本語で説明する", () => {
+      expect(describeCron("0 * * * *")).toBe("毎時 0 分に実行");
     });
 
-    it("毎月1日を正しく説明する", () => {
-      const result = describeCron("0 12 1 * *");
-      expect(result).toContain("1");
-      expect(result).toContain("12");
+    it("平日のスケジュールを自然な日本語で説明する", () => {
+      expect(describeCron("0 9 * * 1-5")).toBe("平日（月〜金）の 09:00 に実行");
+    });
+
+    it("毎月 1 日を自然な日本語で説明する", () => {
+      expect(describeCron("0 12 1 * *")).toBe("毎月 1 日の 12:00 に実行");
+    });
+
+    it("時間帯レンジと分間隔の組み合わせを自然な日本語で説明する", () => {
+      expect(describeCron("*/15 9-17 * * 1-5")).toBe(
+        "平日（月〜金）の 9〜17 時台、15 分ごとに実行",
+      );
     });
 
     it("無効な Cron 式でエラーを投げる", () => {

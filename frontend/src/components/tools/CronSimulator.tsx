@@ -22,12 +22,13 @@ export default function CronSimulator() {
   const [expression, setExpression] = useState("0 9 * * *");
   const [copied, setCopied] = useState(false);
 
-  const { description, nextRuns, error } = useMemo(() => {
+  const { description, descriptionEn, nextRuns, error } = useMemo(() => {
     const result = parseCron(expression);
 
     if (result.error) {
       return {
         description: "",
+        descriptionEn: "",
         nextRuns: [] as string[],
         error: result.error,
       };
@@ -35,6 +36,7 @@ export default function CronSimulator() {
 
     return {
       description: result.description || "",
+      descriptionEn: result.descriptionEn || "",
       nextRuns: result.nextRuns?.map((date) => formatDateJa(date)) || [],
       error: "",
     };
@@ -147,9 +149,14 @@ export default function CronSimulator() {
                 <h3 className="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-2">
                   Schedule summary
                 </h3>
-                <p className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 leading-snug">
+                <p className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 leading-snug tracking-tight tabular-nums">
                   {description}
                 </p>
+                {descriptionEn && (
+                  <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                    {descriptionEn}
+                  </p>
+                )}
               </div>
               <p className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                 現在時刻を基準に解釈しています。Cloud Scheduler や crontab
