@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildCronShareSearch,
   describeCron,
+  formatDateInTimeZone,
   formatDateJa,
   getNextRuns,
   isValidCronExpression,
   parseCron,
+  parseCronShareSearch,
 } from "../cron";
 
 describe("Cron シミュレーター", () => {
@@ -86,6 +89,22 @@ describe("Cron シミュレーター", () => {
     it("無効な Cron 式でエラーを投げる", () => {
       expect(() => getNextRuns("invalid")).toThrow();
     });
+
+    it("UTC で解釈した 0 0 * * * が JST では 09:00 になる", () => {
+      const baseDate = new Date("2026-01-12T00:00:00Z");
+      const runs = getNextRuns("0 0 * * *", 1, baseDate, "UTC");
+
+      expect(formatDateInTimeZone(runs[0], "UTC")).toContain("00:00:00");
+      expect(formatDateInTimeZone(runs[0], "Asia/Tokyo")).toContain("09:00:00");
+    });
+
+    it("Asia/Tokyo で解釈した 0 9 * * * が UTC では 00:00 になる", () => {
+      const baseDate = new Date("2026-01-12T00:00:00Z");
+      const runs = getNextRuns("0 9 * * *", 1, baseDate, "Asia/Tokyo");
+
+      expect(formatDateInTimeZone(runs[0], "Asia/Tokyo")).toContain("09:00:00");
+      expect(formatDateInTimeZone(runs[0], "UTC")).toContain("00:00:00");
+    });
   });
 
   describe("isValidCronExpression", () => {
@@ -137,6 +156,30 @@ describe("Cron シミュレーター", () => {
       const result = parseCron("   ");
 
       expect(result.error).toBe("Cron 式を入力してください");
+    });
+  });
+
+  describe("URL 共有クエリ生成・復元", () => {
+    it("Cron 式とタイムゾーンをクエリ文字列へ変換し復元できる", () => {
+      const search = buildCronShareSearch("0 0 * * 1-5", "UTC");
+      const parsed = parseCronShareSearch(search);
+
+      expect(parsed.expression).toBe("0 0 * * 1-5");
+      expect(parsed.timeZone).toBe("UTC");
+    });
+
+    it("クエリが空または不正なタイムゾーンの場合はデフォルトへフォールバックする", () => {
+      expect(parseCronShareSearch("")).toEqual({
+        expression: "0 9 * * *",
+        timeZone: "Asia/Tokyo",
+      });
+
+      expect(parseCronShareSearch("?expr=*/5+*+*+*+*&tz=Invalid/Zone")).toEqual(
+        {
+          expression: "*/5 * * * *",
+          timeZone: "Asia/Tokyo",
+        },
+      );
     });
   });
 

@@ -50,10 +50,10 @@ export const TOOLS: ToolMeta[] = [
     title: "Cron シミュレーター",
     shortTitle: "Cron シミュレーター",
     description:
-      "5 フィールドの Cron 式を日本語でわかりやすく解説し、直近の実行予定時刻をシミュレーションします。",
+      "5 フィールドの Cron 式を日本語でわかりやすく解説し、JST / UTC 並列で直近の実行予定時刻をシミュレーションします。",
     category: "Operations",
     iconId: "clock",
-    spec: "5-field / 日本語解説",
+    spec: "5-field / JST・UTC / URL 共有",
     href: "/cron-simulator",
   },
   {

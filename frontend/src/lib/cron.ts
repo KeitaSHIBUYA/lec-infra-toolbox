@@ -3,6 +3,11 @@
 import parser from "cron-parser";
 import cronstrue from "cronstrue/i18n";
 
+export type CronTimeZone = "Asia/Tokyo" | "UTC";
+
+export const DEFAULT_CRON_EXPRESSION = "0 9 * * *";
+export const DEFAULT_CRON_TIMEZONE: CronTimeZone = "Asia/Tokyo";
+
 export interface CronParseResult {
   description: string;
   descriptionEn: string;
@@ -291,6 +296,7 @@ export function describeCronEn(expression: string): string {
  * @param expression Cron 式
  * @param count 取得する回数
  * @param baseDate 基準日時（デフォルトは現在時刻）
+ * @param timeZone 解釈するタイムゾーン（省略時は実行環境のローカルタイムゾーン）
  * @returns 次回実行予定の Date 配列
  * @throws 無効な Cron 式の場合
  */
@@ -298,8 +304,11 @@ export function getNextRuns(
   expression: string,
   count: number = 5,
   baseDate?: Date,
+  timeZone?: CronTimeZone,
 ): Date[] {
-  const options = baseDate ? { currentDate: baseDate } : {};
+  const options: { currentDate?: Date; tz?: string } = {};
+  if (baseDate) options.currentDate = baseDate;
+  if (timeZone) options.tz = timeZone;
   const interval = parser.parse(expression, options);
 
   const runs: Date[] = [];
@@ -314,12 +323,14 @@ export function getNextRuns(
  * @param expression Cron 式
  * @param count 次回実行予定の取得数
  * @param baseDate 基準日時
+ * @param timeZone 解釈するタイムゾーン
  * @returns 解析結果またはエラー
  */
 export function parseCron(
   expression: string,
   count: number = 5,
   baseDate?: Date,
+  timeZone?: CronTimeZone,
 ): CronResult {
   if (!expression || expression.trim() === "") {
     return {
@@ -333,7 +344,7 @@ export function parseCron(
   try {
     const description = describeCron(expression);
     const descriptionEn = describeCronEn(expression);
-    const nextRuns = getNextRuns(expression, count, baseDate);
+    const nextRuns = getNextRuns(expression, count, baseDate, timeZone);
 
     return {
       description,
@@ -390,4 +401,58 @@ export function formatDateJa(date: Date): string {
     second: "2-digit",
     weekday: "short",
   });
+}
+
+/**
+ * Date を指定タイムゾーン（Asia/Tokyo または UTC）の日本語フォーマット文字列に変換
+ */
+export function formatDateInTimeZone(
+  date: Date,
+  timeZone: CronTimeZone,
+): string {
+  return date.toLocaleString("ja-JP", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    weekday: "short",
+    hour12: false,
+  });
+}
+
+/**
+ * 共有用クエリ文字列を生成（例: ?expr=0+9+*+*+*&tz=Asia%2FTokyo）
+ */
+export function buildCronShareSearch(
+  expression: string,
+  timeZone: CronTimeZone,
+): string {
+  const params = new URLSearchParams({
+    expr: expression.trim(),
+    tz: timeZone,
+  });
+  return `?${params.toString()}`;
+}
+
+/**
+ * URL クエリ文字列から Cron 式とタイムゾーンを復元
+ */
+export function parseCronShareSearch(search: string): {
+  expression: string;
+  timeZone: CronTimeZone;
+} {
+  const params = new URLSearchParams(search);
+  const rawExpr = params.get("expr")?.trim();
+  const rawTz = params.get("tz");
+
+  const timeZone: CronTimeZone =
+    rawTz === "UTC" || rawTz === "Asia/Tokyo" ? rawTz : DEFAULT_CRON_TIMEZONE;
+
+  return {
+    expression: rawExpr && rawExpr.length > 0 ? rawExpr : DEFAULT_CRON_EXPRESSION,
+    timeZone,
+  };
 }
