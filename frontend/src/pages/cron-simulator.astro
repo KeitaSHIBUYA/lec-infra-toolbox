@@ -1,0 +1,103 @@
+---
+import LinkCard from "../components/LinkCard.astro";
+import CronSimulator from "../components/tools/CronSimulator";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Cron 式シミュレーター（日本語解説・次回実行時刻確認）"
+  description="複雑な Cron スケジュールを日本語でわかりやすく解説し、直近の実行予定時刻をシミュレーションします。Cloud Scheduler や crontab の確認に。"
+>
+  <div class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10">
+        <h1
+          class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl"
+        >
+          Cron 式 シミュレーター
+        </h1>
+        <p class="mt-4 text-lg text-gray-500 dark:text-gray-400">
+          複雑な Cron スケジュールを日本語で解説し、
+          直近の実行予定時刻をシミュレーションします。
+          <br />
+          よく使うパターンをプリセットとして用意しています。
+        </p>
+      </div>
+
+      <CronSimulator client:load />
+
+      {/* SEO / 解説コンテンツ */}
+      <div
+        class="mt-16 border-t border-gray-200 dark:border-gray-700 pt-10 text-gray-600 dark:text-gray-400 space-y-6"
+      >
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+          💡 Tips
+        </h2>
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            Cron（クーロン）の設定方法
+          </h3>
+          <p>
+            Cron は、Unix 系 OS
+            でコマンドを定時実行するためのデーモンプロセスです。
+            <br />
+            <code
+              class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-mono text-sm"
+            >
+              crontab -e
+            </code>{" "}
+            コマンドで編集し、以下の 5 つのフィールドでスケジュールを指定します。
+          </p>
+
+          <div
+            class="bg-gray-800 text-gray-200 p-4 rounded-lg font-mono text-sm overflow-x-auto"
+          >
+            <pre
+              class="whitespace-pre">{`# ┌───────────── 分 (0 - 59)
+# │ ┌───────────── 時 (0 - 23)
+# │ │ ┌───────────── 日 (1 - 31)
+# │ │ │ ┌───────────── 月 (1 - 12)
+# │ │ │ │ ┌───────────── 曜日 (0 - 6) (0=日曜)
+# │ │ │ │ │
+# * * * * * command_to_execute`}</pre>
+          </div>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            よくある設定例
+          </h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>
+              <strong class="dark:text-gray-300">*/5 * * * *</strong> : 5
+              分ごとに実行（ログローテーション監視など）
+            </li>
+            <li>
+              <strong class="dark:text-gray-300">0 4 * * *</strong> :
+              毎日早朝 4 時に実行（日次バッチ処理、バックアップ）
+            </li>
+            <li>
+              <strong class="dark:text-gray-300">0 9 * * 1</strong> :
+              毎週月曜日の朝 9 時に実行（週次レポート送信）
+            </li>
+          </ul>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            Cloud Scheduler (Google Cloud) での注意点
+          </h3>
+          <p>
+            Google Cloud Scheduler や Cloud Run Jobs
+            のスケジュール設定も、基本的にはこの Cron 構文に準拠しています。
+            <br />
+            ただし、App Engine Cron (<code>cron.yaml</code>)
+            など一部のサービスでは記述方法が異なる場合があるため、公式ドキュメントを確認することをお勧めします。
+          </p>
+          <LinkCard url="https://cloud.google.com/scheduler/docs/creating?hl=ja" />
+          <LinkCard url="https://docs.cloud.google.com/appengine/docs/standard/scheduling-jobs-with-cron-yaml?hl=ja" />
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

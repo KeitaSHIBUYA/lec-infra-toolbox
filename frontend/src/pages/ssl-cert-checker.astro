@@ -1,0 +1,67 @@
+---
+import LinkCard from "../components/LinkCard.astro";
+import SslCertChecker from "../components/tools/SslCertChecker";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="SSL 証明書チェッカー（有効期限・発行元・残り日数確認）"
+  description="ドメインを入力するだけで SSL 証明書の有効期限、発行元（Issuer）、Common Name、更新までの残り日数を即座にチェックできます。"
+>
+  <div class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-10">
+        <h1
+          class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl"
+        >
+          SSL 証明書 チェッカー
+        </h1>
+        <p class="mt-4 text-lg text-gray-500 dark:text-gray-400">
+          ドメインを入力するだけで、SSL 証明書の有効期限、
+          <br />
+          発行元、更新までの残り日数をチェックします。
+        </p>
+      </div>
+
+      <SslCertChecker client:load />
+
+      {/* 解説コンテンツ */}
+      <div
+        class="mt-16 border-t border-gray-200 dark:border-gray-700 pt-10 text-gray-600 dark:text-gray-400 space-y-6"
+      >
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+          💡 Tips
+        </h2>
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            SSL 証明書の更新忘れを防ぐには
+          </h3>
+          <p>
+            SSL
+            証明書の有効期限切れは、サービスダウンやユーザーの信頼失墜に直結する重大なインシデントです。
+            近年は Let&apos;s Encrypt
+            などの自動更新が普及していますが、更新バッチの失敗などで「気づいたら切れていた」という事故は後を絶ちません。
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+            SRE としての監視ポイント
+          </h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>
+              <strong>外形監視でのチェック:</strong> Cloud Monitoring の Uptime
+              Check や Datadog Synthetics には、SSL
+              証明書の期限を監視する機能が標準で備わっています
+              <LinkCard url="https://docs.cloud.google.com/monitoring/uptime-checks?hl=ja" />
+            </li>
+            <li>
+              <strong>有効期限の閾値:</strong> 一般的には「残り 30 日」や「残り
+              7 日」などでアラートを発報するように設定すると良いでしょう
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
