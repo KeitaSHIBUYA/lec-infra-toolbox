@@ -1,7 +1,9 @@
 import {
+  formatAuthorizationError,
   formatSslDate,
   getSslStatus,
   getSslStatusColorClass,
+  getSslStatusText,
   type SslResult,
 } from "@/lib/ssl";
 import type React from "react";
@@ -41,6 +43,14 @@ export default function SslCertChecker() {
       setLoading(false);
     }
   };
+
+  const status = result
+    ? getSslStatus(result.daysRemaining, result.authorized ?? true)
+    : null;
+  const statusText = status ? getSslStatusText(status) : null;
+  const authErrorMessage = result
+    ? formatAuthorizationError(result.authorizationError)
+    : null;
 
   return (
     <>
@@ -99,23 +109,19 @@ export default function SslCertChecker() {
         )}
       </div>
 
-      {result && (
+      {result && status && statusText && (
         <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
-          <div
-            className={`p-6 text-white ${getSslStatusColorClass(getSslStatus(result.daysRemaining))}`}
-          >
-            <div className="flex justify-between items-center">
+          <div className={`p-6 text-white ${getSslStatusColorClass(status)}`}>
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
               <div>
                 <p className="text-sm font-medium opacity-80 uppercase tracking-wider">
                   Status
                 </p>
-                <p className="text-3xl font-bold">
-                  {result.daysRemaining > 0
-                    ? "有効 (Valid)"
-                    : "期限切れ (Expired)"}
+                <p className="text-2xl sm:text-3xl font-bold">
+                  {statusText.label} ({statusText.labelEn})
                 </p>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 <p className="text-sm font-medium opacity-80">残り日数</p>
                 <p className="text-4xl font-extrabold tabular-nums">
                   {result.daysRemaining}{" "}
@@ -125,41 +131,146 @@ export default function SslCertChecker() {
             </div>
           </div>
 
-          <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 bg-gray-50 dark:bg-gray-900">
-            <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
-              <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
-                Common Name (CN)
-              </span>
-              <span className="text-lg font-mono font-medium text-gray-900 dark:text-white break-all">
-                {result.subject}
-              </span>
+          {result.authorized === false && authErrorMessage && (
+            <div className="px-6 py-4 bg-amber-50 dark:bg-amber-900/30 border-b border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-sm">
+              <p className="font-semibold">証明書検証エラー</p>
+              <p className="mt-1 break-all">{authErrorMessage}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
-              <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
-                Issuer (発行元)
-              </span>
-              <span className="text-lg font-medium text-gray-900 dark:text-white">
-                {result.issuer}
-              </span>
+          )}
+
+          <div className="p-6 space-y-6 bg-gray-50 dark:bg-gray-900">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+                <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
+                  Common Name (CN)
+                </span>
+                <span className="text-lg font-mono font-medium text-gray-900 dark:text-white break-all">
+                  {result.subject || "—"}
+                </span>
+              </div>
+              <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+                <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
+                  Issuer (発行元)
+                </span>
+                <span className="text-lg font-medium text-gray-900 dark:text-white">
+                  {result.issuer || "—"}
+                </span>
+              </div>
+              <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+                <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
+                  有効開始日
+                </span>
+                <span className="text-gray-900 dark:text-white">
+                  {formatSslDate(result.validFrom)}
+                </span>
+              </div>
+              <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+                <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
+                  有効期限
+                </span>
+                <span
+                  className={`font-bold ${result.daysRemaining < 30 ? "text-red-600 dark:text-red-400" : "text-gray-900 dark:text-white"}`}
+                >
+                  {formatSslDate(result.validTo)}
+                </span>
+              </div>
+              <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+                <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
+                  TLS プロトコル
+                </span>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded text-sm font-mono font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                  {result.protocol || "不明"}
+                </span>
+              </div>
+              <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+                <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
+                  チェーン・ホスト名検証
+                </span>
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold ${
+                      result.authorized !== false
+                        ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
+                        : "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"
+                    }`}
+                  >
+                    {result.authorized !== false
+                      ? "チェーン信頼済み"
+                      : "チェーン検証エラー"}
+                  </span>
+                  {result.hostnameMatch !== undefined && (
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold ${
+                        result.hostnameMatch
+                          ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
+                          : "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"
+                      }`}
+                    >
+                      {result.hostnameMatch ? "ホスト名一致" : "ホスト名不一致"}
+                    </span>
+                  )}
+                  {result.hasIntermediateCert !== undefined && (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+                      {result.hasIntermediateCert
+                        ? "中間証明書あり"
+                        : "中間証明書なし"}
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
-              <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
-                有効開始日
-              </span>
-              <span className="text-gray-900 dark:text-white">
-                {formatSslDate(result.validFrom)}
-              </span>
-            </div>
-            <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
-              <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">
-                有効期限
-              </span>
-              <span
-                className={`font-bold ${result.daysRemaining < 30 ? "text-red-600 dark:text-red-400" : "text-gray-900 dark:text-white"}`}
-              >
-                {formatSslDate(result.validTo)}
-              </span>
-            </div>
+
+            {result.subjectAltNames && result.subjectAltNames.length > 0 && (
+              <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+                <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-2">
+                  SANs (Subject Alternative Names) —{" "}
+                  {result.subjectAltNames.length} 件
+                </span>
+                <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+                  {result.subjectAltNames.map((san) => (
+                    <span
+                      key={san}
+                      className="inline-block px-2.5 py-1 text-xs font-mono rounded bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 break-all"
+                    >
+                      {san}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {result.chain && result.chain.length > 0 && (
+              <div className="bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+                <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-3">
+                  証明書チェーン ({result.chain.length} 階層)
+                </span>
+                <ol className="space-y-2">
+                  {result.chain.map((item, index) => (
+                    <li
+                      key={`${item.subject}-${index}`}
+                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm p-2.5 rounded bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700"
+                    >
+                      <div className="min-w-0">
+                        <span className="inline-block text-xs font-mono text-gray-500 dark:text-gray-400 mr-2">
+                          #{index + 1}
+                        </span>
+                        <span className="font-mono font-medium text-gray-900 dark:text-white break-all">
+                          {item.subject || "—"}
+                        </span>
+                        {item.isSelfSigned && (
+                          <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                            自己署名 / Root
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400 sm:text-right shrink-0">
+                        発行元: {item.issuer || "—"}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </div>
         </div>
       )}

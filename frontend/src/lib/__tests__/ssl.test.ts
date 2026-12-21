@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateDaysRemaining,
+  formatAuthorizationError,
   formatSslDate,
   getSslStatus,
   getSslStatusColorClass,
@@ -17,6 +18,27 @@ describe("SSL 証明書チェッカー", () => {
         validFrom: "2025-01-01T00:00:00Z",
         validTo: "2025-04-01T00:00:00Z",
         daysRemaining: 90,
+        isValid: true,
+        authorized: true,
+        authorizationError: null,
+        hostnameMatch: true,
+        subjectAltNames: ["example.com", "www.example.com"],
+        protocol: "TLSv1.3",
+        hasIntermediateCert: true,
+        chain: [
+          {
+            subject: "example.com",
+            issuer: "R10",
+            validTo: "2025-04-01T00:00:00Z",
+            isSelfSigned: false,
+          },
+          {
+            subject: "R10",
+            issuer: "ISRG Root X1",
+            validTo: "2027-03-12T23:59:59Z",
+            isSelfSigned: false,
+          },
+        ],
       };
 
       expect(result.subject).toBe("example.com");
@@ -24,6 +46,10 @@ describe("SSL 証明書チェッカー", () => {
       expect(result.validFrom).toBe("2025-01-01T00:00:00Z");
       expect(result.validTo).toBe("2025-04-01T00:00:00Z");
       expect(result.daysRemaining).toBe(90);
+      expect(result.authorized).toBe(true);
+      expect(result.subjectAltNames).toEqual(["example.com", "www.example.com"]);
+      expect(result.protocol).toBe("TLSv1.3");
+      expect(result.hasIntermediateCert).toBe(true);
     });
   });
 
@@ -104,23 +130,28 @@ describe("SSL 証明書チェッカー", () => {
   });
 
   describe("getSslStatus", () => {
-    it("31日以上残っている場合は valid を返す", () => {
+    it("31日以上残っていて検証通過している場合は valid を返す", () => {
       expect(getSslStatus(31)).toBe("valid");
-      expect(getSslStatus(100)).toBe("valid");
-      expect(getSslStatus(365)).toBe("valid");
+      expect(getSslStatus(100, true)).toBe("valid");
+      expect(getSslStatus(365, true)).toBe("valid");
     });
 
-    it("1〜30日残っている場合は warning を返す", () => {
+    it("1〜30日残っていて検証通過している場合は warning を返す", () => {
       expect(getSslStatus(30)).toBe("warning");
-      expect(getSslStatus(15)).toBe("warning");
+      expect(getSslStatus(15, true)).toBe("warning");
       expect(getSslStatus(7)).toBe("warning");
       expect(getSslStatus(1)).toBe("warning");
     });
 
-    it("0日以下の場合は expired を返す", () => {
+    it("期限内でも検証に失敗している場合は untrusted を返す", () => {
+      expect(getSslStatus(90, false)).toBe("untrusted");
+      expect(getSslStatus(10, false)).toBe("untrusted");
+    });
+
+    it("0日以下の場合は検証結果に関わらず expired を返す", () => {
       expect(getSslStatus(0)).toBe("expired");
-      expect(getSslStatus(-1)).toBe("expired");
-      expect(getSslStatus(-30)).toBe("expired");
+      expect(getSslStatus(-1, true)).toBe("expired");
+      expect(getSslStatus(-30, false)).toBe("expired");
     });
   });
 
@@ -139,6 +170,13 @@ describe("SSL 証明書チェッカー", () => {
       expect(result.label).toContain("期限切れ");
       expect(result.labelEn).toContain("Valid");
       expect(result.labelEn).toContain("Expiring");
+    });
+
+    it("untrusted ステータスのテキストを返す", () => {
+      const result = getSslStatusText("untrusted");
+
+      expect(result.label).toContain("警告");
+      expect(result.labelEn).toContain("Untrusted");
     });
 
     it("expired ステータスのテキストを返す", () => {
@@ -162,10 +200,39 @@ describe("SSL 証明書チェッカー", () => {
       expect(result).toBe("bg-yellow-500");
     });
 
+    it("untrusted ステータスはアンバー色のクラスを返す", () => {
+      const result = getSslStatusColorClass("untrusted");
+
+      expect(result).toBe("bg-amber-600");
+    });
+
     it("expired ステータスは赤色のクラスを返す", () => {
       const result = getSslStatusColorClass("expired");
 
       expect(result).toBe("bg-red-600");
+    });
+  });
+
+  describe("formatAuthorizationError", () => {
+    it("自己署名証明書のエラーを日本語で説明する", () => {
+      const msg = formatAuthorizationError("DEPTH_ZERO_SELF_SIGNED_CERT");
+      expect(msg).toContain("自己署名証明書");
+      expect(msg).toContain("DEPTH_ZERO_SELF_SIGNED_CERT");
+    });
+
+    it("ホスト名不一致のエラーを日本語で説明する", () => {
+      const msg = formatAuthorizationError("ERR_TLS_CERT_ALTNAME_INVALID");
+      expect(msg).toContain("ホスト名");
+    });
+
+    it("中間証明書不足のエラーを日本語で説明する", () => {
+      const msg = formatAuthorizationError("UNABLE_TO_VERIFY_LEAF_SIGNATURE");
+      expect(msg).toContain("中間証明書");
+    });
+
+    it("null または undefined の場合は null を返す", () => {
+      expect(formatAuthorizationError(null)).toBeNull();
+      expect(formatAuthorizationError(undefined)).toBeNull();
     });
   });
 });
