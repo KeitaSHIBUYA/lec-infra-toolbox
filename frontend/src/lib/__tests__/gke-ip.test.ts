@@ -44,7 +44,7 @@ describe("GKE サブネット / IP 設計計算機", () => {
       });
 
       expect(result.error).toBeNull();
-      if (result.error) return;
+      if (result.error !== null) return;
 
       // Nodes: 20 台 -> /27 (28 usable), 推奨 /26 (60 usable)
       expect(result.nodes.minPrefix).toBe(27);
@@ -74,7 +74,7 @@ describe("GKE サブネット / IP 設計計算機", () => {
       });
 
       expect(result.error).toBeNull();
-      if (result.error) return;
+      if (result.error !== null) return;
 
       // Nodes: /28 (12 usable)
       expect(result.nodes.minPrefix).toBe(28);
@@ -114,7 +114,7 @@ describe("GKE サブネット / IP 設計計算機", () => {
       });
 
       expect(result.error).toBeNull();
-      if (result.error) return;
+      if (result.error !== null) return;
 
       const recSnippet = generateTerraformSnippet(result, "recommended");
       expect(recSnippet).toContain('resource "google_compute_subnetwork"');

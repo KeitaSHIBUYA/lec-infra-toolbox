@@ -52,7 +52,7 @@ export default function GkeIpCalc() {
   );
 
   const terraformSnippet = useMemo(() => {
-    if (result.error) return "";
+    if (result.error !== null) return "";
     return generateTerraformSnippet(result, tfMode);
   }, [result, tfMode]);
 
@@ -187,7 +187,7 @@ export default function GkeIpCalc() {
 
         {/* 計算結果エリア */}
         <div className="bg-zinc-50/70 dark:bg-zinc-950/50 p-5 sm:p-7">
-          {result.error ? (
+          {result.error !== null ? (
             <div className="rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 p-4 text-sm text-rose-700 dark:text-rose-300">
               {result.error}
             </div>
@@ -299,7 +299,7 @@ export default function GkeIpCalc() {
       </div>
 
       {/* Terraform スニペット出力 */}
-      {!result.error && (
+      {result.error === null && (
         <div className="rounded-xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
             <div>
