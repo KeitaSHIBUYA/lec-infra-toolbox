@@ -675,7 +675,7 @@ export default function GcpCostCalc() {
               </a>
             </div>
             <p className="mt-3 text-xs text-zinc-400 dark:text-zinc-500 text-center leading-relaxed">
-              ※ 東京リージョン（asia-northeast1）近似単価による概算値です。
+              ※ 2026 年 12 月時点の東京リージョン（asia-northeast1）近似単価による概算値です。
             </p>
           </div>
         </div>

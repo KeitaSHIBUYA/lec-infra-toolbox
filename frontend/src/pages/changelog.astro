@@ -15,6 +15,42 @@ type ChangelogEntry = {
 const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-22",
+    version: "2.2.0",
+    changes: [
+      {
+        type: "new",
+        description:
+          "GKE サブネット / IP 設計計算機を追加（Nodes / Pods / Services CIDR 逆算・Terraform スニペット出力）",
+      },
+      {
+        type: "update",
+        description:
+          "GCP 簡易コスト計算機に為替レート変更、Cloud SQL 現行世代・Regional HA・自動バックアップ、Cloud NAT / External ALB / Egress、無料枠消化ゲージを追加",
+      },
+      {
+        type: "update",
+        description:
+          "CIDR / サブネット計算機に一括ペースト（10.0.0.0/16）、GCP VPC 予約 4 IP 控除モード、CIDR 重複チェック・サブネット分割一覧を追加",
+      },
+      {
+        type: "update",
+        description:
+          "Cron シミュレーターに JST / UTC 並列表示、共有 URL（?expr=&tz=）、Cloud Scheduler / GitHub Actions プリセットを追加",
+      },
+      {
+        type: "update",
+        description:
+          "SSL 証明書チェッカーの日時表示にタイムゾーン（JST / UTC）を明記し、URL ペースト正規化と検査結果のワンクリックコピーを追加",
+      },
+      {
+        type: "fix",
+        description:
+          "Astro 7 / Vite 8（Rolldown）環境での Cron パーサー動作およびダークモード時のネイティブ入力要素配色を修正",
+      },
+    ],
+  },
+  {
+    date: "2026-12-22",
     version: "2.1.0",
     changes: [
       {

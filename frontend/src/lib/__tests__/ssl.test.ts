@@ -3,9 +3,11 @@ import {
   calculateDaysRemaining,
   formatAuthorizationError,
   formatSslDate,
+  formatSslReportMarkdown,
   getSslStatus,
   getSslStatusColorClass,
   getSslStatusText,
+  normalizeDomainInput,
   type SslResult,
 } from "../ssl";
 
@@ -53,14 +55,35 @@ describe("SSL 証明書チェッカー", () => {
     });
   });
 
+  describe("normalizeDomainInput", () => {
+    it("スキーム・パス・クエリ・ポートを除いてホスト名のみ抽出する", () => {
+      expect(
+        normalizeDomainInput("https://toolbox.lec-infra.com/cron-simulator?x=1"),
+      ).toBe("toolbox.lec-infra.com");
+      expect(normalizeDomainInput("http://example.com:8443/path#top")).toBe(
+        "example.com",
+      );
+      expect(normalizeDomainInput("  cloud.google.com  ")).toBe(
+        "cloud.google.com",
+      );
+    });
+  });
+
   describe("formatSslDate", () => {
-    it("ISO 形式の日付を日本語フォーマットに変換する", () => {
+    it("ISO 形式の日付を JST 明記付きの日本語フォーマットに変換する", () => {
       const result = formatSslDate("2025-01-12T09:30:00Z");
 
-      // 日本語フォーマットで年月日時分が含まれていることを確認
       expect(result).toContain("2025");
       expect(result).toContain("1");
       expect(result).toContain("12");
+      expect(result).toContain("JST");
+    });
+
+    it("UTC 指定時は UTC 明記付きで返す", () => {
+      const result = formatSslDate("2025-01-12T09:30:00Z", "UTC");
+
+      expect(result).toContain("09:30");
+      expect(result).toContain("UTC");
     });
 
     it("異なる日付でも正しく変換する", () => {
@@ -72,8 +95,6 @@ describe("SSL 証明書チェッカー", () => {
     });
 
     it("年末の日付も正しく変換する", () => {
-      // JST では 2025-12-31T15:00:00Z が 2026-01-01T00:00:00 になるので
-      // UTC の年末がそのまま JST でも年末になる日時を使用
       const result = formatSslDate("2025-12-31T10:00:00Z");
 
       expect(result).toContain("2025");
@@ -82,10 +103,31 @@ describe("SSL 証明書チェッカー", () => {
     });
   });
 
+  describe("formatSslReportMarkdown", () => {
+    it("共有用の Markdown サマリーを生成する", () => {
+      const md = formatSslReportMarkdown("toolbox.lec-infra.com", {
+        subject: "lec-infra.com",
+        issuer: "Google Trust Services",
+        validFrom: "2026-12-21T13:23:00Z",
+        validTo: "2027-02-19T12:23:00Z",
+        daysRemaining: 59,
+        authorized: true,
+        hostnameMatch: true,
+        protocol: "TLSv1.3",
+      });
+
+      expect(md).toContain("toolbox.lec-infra.com");
+      expect(md).toContain("59 日");
+      expect(md).toContain("JST");
+      expect(md).toContain("UTC");
+      expect(md).toContain("TLSv1.3");
+    });
+  });
+
   describe("calculateDaysRemaining", () => {
     it("残り日数を正しく計算する", () => {
       const now = new Date("2025-01-12T00:00:00Z");
-      const validTo = "2025-01-22T00:00:00Z"; // 10日後
+      const validTo = "2025-01-22T00:00:00Z";
 
       const result = calculateDaysRemaining(validTo, now);
 
@@ -103,7 +145,7 @@ describe("SSL 証明書チェッカー", () => {
 
     it("期限切れの場合は負の値を返す", () => {
       const now = new Date("2025-01-12T00:00:00Z");
-      const validTo = "2025-01-02T00:00:00Z"; // 10日前
+      const validTo = "2025-01-02T00:00:00Z";
 
       const result = calculateDaysRemaining(validTo, now);
 

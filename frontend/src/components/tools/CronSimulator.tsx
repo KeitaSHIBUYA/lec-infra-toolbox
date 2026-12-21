@@ -265,7 +265,7 @@ export default function CronSimulator() {
                     {tzLabel}
                   </span>
                 </div>
-                <p className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 leading-snug tracking-tight tabular-nums">
+                <p className="text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 leading-snug tracking-tight tabular-nums text-pretty break-keep">
                   {description}
                 </p>
                 {descriptionEn && (
