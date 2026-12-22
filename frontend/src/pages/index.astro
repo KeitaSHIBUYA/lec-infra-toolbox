@@ -2,9 +2,13 @@
 import ToolIcon from "../components/ToolIcon.astro";
 import { TOOLS } from "../data/tools";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { buildHomeJsonLd } from "../lib/seo";
+
+const siteUrl = Astro.site?.toString() ?? "https://toolbox.lec-infra.com";
+const homeJsonLd = buildHomeJsonLd(siteUrl, TOOLS);
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={homeJsonLd}>
   {/* Editorial SRE Hero */}
   <section
     class="relative border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-[#09090b] overflow-hidden"

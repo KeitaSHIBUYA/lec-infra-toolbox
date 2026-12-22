@@ -1,13 +1,21 @@
 ---
 import LinkCard from "../components/LinkCard.astro";
+import RelatedTools from "../components/RelatedTools.astro";
 import ToolPageHeader from "../components/ToolPageHeader.astro";
 import SslCertChecker from "../components/tools/SslCertChecker";
+import { TOOLS } from "../data/tools";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { buildToolJsonLd } from "../lib/seo";
+
+const siteUrl = Astro.site?.toString() ?? "https://toolbox.lec-infra.com";
+const tool = TOOLS.find((t) => t.id === "ssl-cert-checker")!;
+const jsonLd = buildToolJsonLd(siteUrl, tool);
 ---
 
 <BaseLayout
   title="SSL 証明書チェッカー（有効期限・SANs・証明書チェーン確認）"
   description="ドメインを入力するだけで SSL 証明書の有効期限、発行元（Issuer）、SANs、TLS プロトコルバージョン、証明書チェーン・ホスト名検証結果を即座にチェックできます。"
+  jsonLd={jsonLd}
 >
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <ToolPageHeader
@@ -71,5 +79,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
       </div>
     </section>
+
+    <RelatedTools currentToolId="ssl-cert-checker" />
   </div>
 </BaseLayout>

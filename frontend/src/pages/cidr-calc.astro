@@ -1,12 +1,20 @@
 ---
+import RelatedTools from "../components/RelatedTools.astro";
 import ToolPageHeader from "../components/ToolPageHeader.astro";
 import CidrCalc from "../components/tools/CidrCalc";
+import { TOOLS } from "../data/tools";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { buildToolJsonLd } from "../lib/seo";
+
+const siteUrl = Astro.site?.toString() ?? "https://toolbox.lec-infra.com";
+const tool = TOOLS.find((t) => t.id === "cidr-calc")!;
+const jsonLd = buildToolJsonLd(siteUrl, tool);
 ---
 
 <BaseLayout
   title="CIDR / サブネット計算機（GCP VPC 予約 4 IP・重複チェック・分割対応）"
   description="IP アドレスと CIDR 表記からネットワーク範囲・ホスト数・バイナリネットマスクを計算。GCP VPC 予約 4 IP 控除モード、CIDR 重複（Conflict）チェック、サブネット分割に対応します。"
+  jsonLd={jsonLd}
 >
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <ToolPageHeader
@@ -132,5 +140,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
       </div>
     </section>
+
+    <RelatedTools currentToolId="cidr-calc" />
   </div>
 </BaseLayout>

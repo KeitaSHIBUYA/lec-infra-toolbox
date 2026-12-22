@@ -1,12 +1,20 @@
 ---
+import RelatedTools from "../components/RelatedTools.astro";
 import ToolPageHeader from "../components/ToolPageHeader.astro";
 import SloCalc from "../components/tools/SloCalc";
+import { TOOLS } from "../data/tools";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { buildToolJsonLd } from "../lib/seo";
+
+const siteUrl = Astro.site?.toString() ?? "https://toolbox.lec-infra.com";
+const tool = TOOLS.find((t) => t.id === "slo-calc")!;
+const jsonLd = buildToolJsonLd(siteUrl, tool);
 ---
 
 <BaseLayout
   title="SLO / エラーバジェット & Burn Rate アラート計算機"
   description="目標 SLO から日次・週次・月次・年次の許容ダウンタイムと残エラーバジェットを算出し、Google SRE Workbook 準拠の Multi-window Burn Rate アラート設定（Terraform / PromQL）を生成します。"
+  jsonLd={jsonLd}
 >
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <ToolPageHeader
@@ -63,5 +71,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
       </div>
     </section>
+
+    <RelatedTools currentToolId="slo-calc" />
   </div>
 </BaseLayout>
