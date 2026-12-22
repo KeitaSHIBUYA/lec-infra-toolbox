@@ -1,0 +1,67 @@
+---
+import ToolPageHeader from "../components/ToolPageHeader.astro";
+import SloCalc from "../components/tools/SloCalc";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="SLO / エラーバジェット & Burn Rate アラート計算機"
+  description="目標 SLO から日次・週次・月次・年次の許容ダウンタイムと残エラーバジェットを算出し、Google SRE Workbook 準拠の Multi-window Burn Rate アラート設定（Terraform / PromQL）を生成します。"
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <ToolPageHeader
+      title="SLO / エラーバジェット & Burn Rate 計算機"
+      description="目標 SLO から期間別の許容ダウンタイムと残エラーバジェットを算出し、Google SRE Workbook 準拠の Multi-window Burn Rate アラート（Terraform / PromQL）を生成します。"
+      category="Operations"
+      iconId="gauge"
+      badge="SRE / Burn Rate"
+    />
+
+    <SloCalc client:load />
+
+    {/* SEO / 解説コンテンツ */}
+    <section
+      class="mt-16 pt-10 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-8"
+    >
+      <div>
+        <span class="text-xs font-medium text-blue-600 dark:text-blue-400">
+          Reference &amp; tips
+        </span>
+        <h2 class="mt-1 text-xl font-bold text-zinc-950 dark:text-zinc-50">
+          Google SRE Workbook に基づく Burn Rate アラート設計指針
+        </h2>
+      </div>
+
+      <div class="space-y-6 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            1. なぜ単純なエラー率アラートではなく Burn Rate を使うのか
+          </h3>
+          <p>
+            「5 分間エラー率が 0.1% を超えたら発報」のような単純な閾値アラートは、短時間のスパイクで大量の誤報（アラート疲れ）を起こす一方、じわじわと SLO を蝕む障害を見逃しがちです。
+            <strong>Burn Rate（消費速度）</strong> は「エラーバジェットを基準ペースの何倍の速さで消費しているか」を表す指標で、SLO の厳しさに関わらず「30 日バジェットの 2% を 1 時間で消費しそうなら即座に Page」といった一貫した基準で通知を設計できます。
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            2. Multi-window（Long / Short 併用）で復旧後のリセットを早める
+          </h3>
+          <p>
+            長いウィンドウ（例: <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">1h</code>）だけで判定すると、障害が 10 分で復旧した後も残り 50 分間アラートが鳴り続けてしまいます。
+            Google SRE Workbook では、長いウィンドウの <strong>1/12 の短いウィンドウ</strong>（<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">1h / 5m</code>・<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">6h / 30m</code>・<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">3d / 6h</code>）を <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">AND</code> 条件で組み合わせることで、高精度な検知と素早いアラート解除を両立することを推奨しています。
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            3. Google Cloud Monitoring への組み込み方
+          </h3>
+          <p>
+            Google Cloud Monitoring では Service Monitoring の SLO リソースに対して <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">select_slo_burn_rate</code> フィルタをそのまま利用できます。上部の Terraform タブで生成した <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">google_monitoring_alert_policy</code> をそのまま IaC リポジトリへ取り込み、通知チャンネル（PagerDuty / Slack 等）を紐づけるだけで運用を開始できます。
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

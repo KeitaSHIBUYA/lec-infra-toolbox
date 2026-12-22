@@ -1,4 +1,10 @@
-export type ToolIconId = "cloud" | "network" | "clock" | "shield" | "layers";
+export type ToolIconId =
+  | "cloud"
+  | "network"
+  | "clock"
+  | "shield"
+  | "layers"
+  | "gauge";
 
 export interface ToolMeta {
   id: string;
@@ -66,5 +72,16 @@ export const TOOLS: ToolMeta[] = [
     iconId: "shield",
     spec: "TLS / SANs / Chain 検証",
     href: "/ssl-cert-checker",
+  },
+  {
+    id: "slo-calc",
+    title: "SLO / エラーバジェット計算機",
+    shortTitle: "SLO / Burn Rate",
+    description:
+      "目標 SLO から期間別の許容ダウンタイム・残エラーバジェットと Multi-window Burn Rate アラート（Terraform / PromQL）を算出します。",
+    category: "Operations",
+    iconId: "gauge",
+    spec: "Error Budget / Burn Rate + HCL",
+    href: "/slo-calc",
   },
 ];
