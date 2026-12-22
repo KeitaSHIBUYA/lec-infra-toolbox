@@ -91,6 +91,15 @@ export default function CidrCalc() {
     [bulkAnalysis.conflictEntryIds],
   );
 
+  const isConflictSampleActive =
+    bulkText.trim() === BULK_CONFLICT_SAMPLE.trim() &&
+    bulkParentCidr.trim() === "10.0.0.0/20";
+  const isCleanSampleActive =
+    bulkText.trim() === BULK_CLEAN_SAMPLE.trim() &&
+    bulkParentCidr.trim() === "10.0.0.0/20";
+  const isParentCurrentCidr =
+    Boolean(result) && bulkParentCidr.trim() === result?.cidrNotation;
+
   const targetSplitPrefix = Math.min(32, mask + splitDelta);
   const splitItems = useMemo(() => {
     if (!result || mask >= 32) return [];
@@ -540,29 +549,44 @@ export default function CidrCalc() {
                 </span>
                 <button
                   type="button"
+                  aria-pressed={isConflictSampleActive}
                   onClick={() => {
                     setBulkText(BULK_CONFLICT_SAMPLE);
                     setBulkParentCidr("10.0.0.0/20");
                   }}
-                  className="px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                    isConflictSampleActive
+                      ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700 ring-1 ring-blue-500/20"
+                      : "bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  }`}
                 >
                   重複ありサンプル（VPC / GKE）
                 </button>
                 <button
                   type="button"
+                  aria-pressed={isCleanSampleActive}
                   onClick={() => {
                     setBulkText(BULK_CLEAN_SAMPLE);
                     setBulkParentCidr("10.0.0.0/20");
                   }}
-                  className="px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                    isCleanSampleActive
+                      ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700 ring-1 ring-blue-500/20"
+                      : "bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  }`}
                 >
                   重複なしサンプル
                 </button>
                 {result && (
                   <button
                     type="button"
+                    aria-pressed={isParentCurrentCidr}
                     onClick={() => setBulkParentCidr(result.cidrNotation)}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70 hover:bg-blue-100 dark:hover:bg-blue-950 transition-colors tabular-nums"
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors tabular-nums ${
+                      isParentCurrentCidr
+                        ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700 ring-1 ring-blue-500/20"
+                        : "bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    }`}
                   >
                     親 CIDR に {result.cidrNotation} をセット
                   </button>
