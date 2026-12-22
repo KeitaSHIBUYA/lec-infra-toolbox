@@ -10,12 +10,13 @@ const AUTHOR_SCHEMA: JsonLdObject = {
 
 // ツール間の関連度優先マップ（上にあるほど優先表示）
 const RELATED_TOOL_PRIORITY: Record<string, readonly string[]> = {
-  "gke-ip-calc": ["cidr-calc", "gcp-cost-calc", "slo-calc"],
-  "gcp-cost-calc": ["gke-ip-calc", "slo-calc", "cidr-calc"],
-  "cidr-calc": ["gke-ip-calc", "gcp-cost-calc", "ssl-cert-checker"],
+  "gke-ip-calc": ["gke-node-packing", "cidr-calc", "gcp-cost-calc"],
+  "gke-node-packing": ["gke-ip-calc", "gcp-cost-calc", "slo-calc"],
+  "gcp-cost-calc": ["gke-node-packing", "gke-ip-calc", "slo-calc"],
+  "cidr-calc": ["gke-ip-calc", "gke-node-packing", "ssl-cert-checker"],
   "cron-simulator": ["slo-calc", "ssl-cert-checker", "gcp-cost-calc"],
   "ssl-cert-checker": ["slo-calc", "cidr-calc", "cron-simulator"],
-  "slo-calc": ["cron-simulator", "ssl-cert-checker", "gke-ip-calc"],
+  "slo-calc": ["gke-node-packing", "cron-simulator", "ssl-cert-checker"],
 };
 
 /**

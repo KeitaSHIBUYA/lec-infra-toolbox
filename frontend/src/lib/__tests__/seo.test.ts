@@ -71,9 +71,9 @@ describe("SEO 構造化データ・関連ツールユーティリティ", () => 
       const related = getRelatedTools("gke-ip-calc", TOOLS, 3);
       expect(related).toHaveLength(3);
       expect(related.map((t) => t.id)).toEqual([
+        "gke-node-packing",
         "cidr-calc",
         "gcp-cost-calc",
-        "slo-calc",
       ]);
       expect(related.some((t) => t.id === "gke-ip-calc")).toBe(false);
     });

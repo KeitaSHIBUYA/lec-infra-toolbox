@@ -1,0 +1,86 @@
+---
+import RelatedTools from "../components/RelatedTools.astro";
+import ToolPageHeader from "../components/ToolPageHeader.astro";
+import GkeNodePackingCalc from "../components/tools/GkeNodePackingCalc";
+import { TOOLS } from "../data/tools";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { buildToolJsonLd } from "../lib/seo";
+
+const siteUrl = Astro.site?.toString() ?? "https://toolbox.lec-infra.com";
+const tool = TOOLS.find((t) => t.id === "gke-node-packing")!;
+const jsonLd = buildToolJsonLd(siteUrl, tool);
+---
+
+<BaseLayout
+  title="GKE ノードパッキング / Allocatable 計算機（Pod requests・必要ノード数逆算）"
+  description="GKE 公式の CPU・メモリシステム予約と eviction threshold を控除した実効 Allocatable 容量から、1 ノードあたり最大収容 Pod 数・ボトルネック・充填率・必要ノード数を即座に算出します。"
+  jsonLd={jsonLd}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <ToolPageHeader
+      title="GKE ノードパッキング計算機"
+      description="GKE 公式のシステム予約（kubelet / OS / eviction）を引いた実効 Allocatable から、1 ノードに載る Pod 数・ボトルネック・必要ノード数を算出します。"
+      category="Google Cloud"
+      iconId="cpu"
+      badge="GKE / Allocatable"
+    />
+
+    <GkeNodePackingCalc client:load />
+
+    {/* SEO / 解説コンテンツ */}
+    <section
+      class="mt-16 pt-10 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-8"
+    >
+      <div>
+        <span class="text-xs font-medium text-blue-600 dark:text-blue-400">
+          Reference &amp; tips
+        </span>
+        <h2 class="mt-1 text-xl font-bold text-zinc-950 dark:text-zinc-50">
+          GKE の Allocatable 計算式とノード選定のポイント
+        </h2>
+      </div>
+
+      <div class="space-y-6 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            1. GKE ノードはスペック通り 100% を Pod に割り当てられない
+          </h3>
+          <p>
+            GKE Standard ノードでは、OS や kubelet・containerd の安定動作を保証するため、マシンタイプの物理スペックから以下の
+            <strong>システム予約量</strong> および <strong>eviction threshold（100 MiB）</strong>
+            を差し引いた値が <code>Allocatable</code> になります。たとえば <code>e2-standard-4</code>（4 vCPU / 16 GiB）でも、実際に Pod が使えるのは約 <strong>3,920m CPU / 13.3 GiB メモリ</strong>です。
+          </p>
+          <ul class="list-disc pl-5 space-y-1 text-sm">
+            <li>
+              <strong>CPU 予約</strong>: 最初の 1 コアの 6% + 2 コア目の 1% + 3〜4 コア目の 0.5% + 4 コア超の 0.25%
+            </li>
+            <li>
+              <strong>メモリ予約</strong>: 4 GiB 未満は 255 MiB、4 GiB 以上は最初の 4 GiB の 25% + 次の 4 GiB の 20% + 次の 8 GiB の 10% + 次の 112 GiB の 6% + 128 GiB 超の 2%（さらに eviction 用 100 MiB を控除）
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            2. DaemonSet オーバーヘッドと N+1 ノード余力を忘れない
+          </h3>
+          <p>
+            各ノードには <code>kube-proxy</code>・ロギングエージェント（Fluent Bit）・モニタリングエージェント・Cilium / Dataplane V2 などの
+            <strong>DaemonSet Pod</strong> が常駐するため、Allocatable からさらに数百 mCPU・数百 MiB と 5〜8 Pod スロットが消費されます。また、ローリングアップグレードやゾーン障害に備えて、最小ノード数に対して最低でも <strong>N+1 台</strong> の余力を見込んでおくと安全です。
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            3. ボトルネックに応じたマシンファミリー選定
+          </h3>
+          <p>
+            CPU とメモリの充填率に大きな偏りが出ると、使われないリソース（Stranded Resource）がそのままコストロスになります。メモリ律速なら <code>e2-highmem</code> 系、CPU 律速なら <code>c3-standard</code> / <code>c3-highcpu</code> 系へ寄せることで、必要ノード数と月額コストを効率的に圧縮できます。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <RelatedTools currentToolId="gke-node-packing" />
+  </div>
+</BaseLayout>
