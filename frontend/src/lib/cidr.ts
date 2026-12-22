@@ -72,6 +72,70 @@ export interface SubnetSplitItem {
   gcpUnsupported: boolean;
 }
 
+export interface BulkCidrEntry {
+  id: string;
+  lineNumber: number;
+  label: string;
+  raw: string;
+  ip: string;
+  cidr: number;
+  cidrNotation: string;
+  networkAddress: string;
+  broadcastAddress: string;
+  networkInt: number;
+  broadcastInt: number;
+  totalIps: number;
+}
+
+export interface BulkInvalidLine {
+  lineNumber: number;
+  raw: string;
+}
+
+export interface BulkCidrParseResult {
+  entries: BulkCidrEntry[];
+  invalidLines: BulkInvalidLine[];
+}
+
+export interface BulkCidrConflict {
+  entryA: BulkCidrEntry;
+  entryB: BulkCidrEntry;
+  relation: Exclude<CidrOverlapRelation, "disjoint">;
+}
+
+export interface AvailableCidrBlock {
+  cidrNotation: string;
+  networkAddress: string;
+  broadcastAddress: string;
+  prefix: number;
+  totalIps: number;
+}
+
+export interface AvailableRangesResult {
+  status: "empty" | "ok" | "error";
+  parent: {
+    cidrNotation: string;
+    networkAddress: string;
+    broadcastAddress: string;
+    totalIps: number;
+  } | null;
+  available: AvailableCidrBlock[];
+  utilizedIps: number;
+  totalIps: number;
+  utilizationPercent: number;
+  outOfParentCount: number;
+  error: string | null;
+}
+
+export interface BulkCidrAnalysis {
+  entries: BulkCidrEntry[];
+  sortedEntries: BulkCidrEntry[];
+  invalidLines: BulkInvalidLine[];
+  conflicts: BulkCidrConflict[];
+  conflictEntryIds: string[];
+  availableRanges: AvailableRangesResult;
+}
+
 /**
  * IPv4 アドレス文字列を 32 ビット符号なし整数へ変換
  */
@@ -410,4 +474,303 @@ export function splitSubnet(
   }
 
   return items;
+}
+
+/**
+ * 改行・カンマ区切り、ラベル付き（"prod-nodes: 10.0.0.0/24" や "10.0.0.0/24 # pods"）の
+ * 複数 CIDR テキストをパースして正規化する
+ */
+export function parseBulkCidrList(text: string): BulkCidrParseResult {
+  const entries: BulkCidrEntry[] = [];
+  const invalidLines: BulkInvalidLine[] = [];
+
+  const lines = text.split(/\r?\n/);
+  let entrySeq = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const lineNumber = i + 1;
+    const rawLine = lines[i].trim();
+    if (!rawLine || rawLine.startsWith("#") || rawLine.startsWith("//")) {
+      continue;
+    }
+
+    // 1 行にカンマ区切りで複数 CIDR が並ぶケースにも対応
+    const segments = rawLine
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    for (const segment of segments) {
+      const cidrMatch = /(\d{1,3}(?:\.\d{1,3}){3})\s*\/\s*(\d{1,2})/.exec(
+        segment,
+      );
+      if (!cidrMatch) {
+        invalidLines.push({ lineNumber, raw: segment });
+        continue;
+      }
+
+      const ip = cidrMatch[1];
+      const cidr = Number(cidrMatch[2]);
+      if (
+        !isValidIpAddress(ip) ||
+        !Number.isInteger(cidr) ||
+        cidr < 0 ||
+        cidr > 32
+      ) {
+        invalidLines.push({ lineNumber, raw: segment });
+        continue;
+      }
+
+      const before = segment
+        .slice(0, cidrMatch.index)
+        .replace(/[:=\-\s]+$/g, "")
+        .trim();
+      const after = segment
+        .slice(cidrMatch.index + cidrMatch[0].length)
+        .replace(/^[\s#/:=\-]+/g, "")
+        .trim();
+      const label = [before, after].filter(Boolean).join(" / ");
+
+      const maskInt = prefixToMaskInt(cidr);
+      const totalIps = Math.pow(2, 32 - cidr);
+      const networkInt = (ipToInt(ip) & maskInt) >>> 0;
+      const broadcastInt = (networkInt + totalIps - 1) >>> 0;
+      const networkAddress = intToIp(networkInt);
+      const broadcastAddress = intToIp(broadcastInt);
+
+      entrySeq += 1;
+      entries.push({
+        id: `entry-${entrySeq}`,
+        lineNumber,
+        label,
+        raw: segment,
+        ip,
+        cidr,
+        cidrNotation: `${networkAddress}/${cidr}`,
+        networkAddress,
+        broadcastAddress,
+        networkInt,
+        broadcastInt,
+        totalIps,
+      });
+    }
+  }
+
+  return { entries, invalidLines };
+}
+
+/**
+ * 連続する IPv4 整数区間 [startInt, endInt]（両端含む）を最小数のアライン済み CIDR ブロックへ分解
+ */
+export function rangeToCidrs(
+  startInt: number,
+  endInt: number,
+): AvailableCidrBlock[] {
+  if (
+    !Number.isFinite(startInt) ||
+    !Number.isFinite(endInt) ||
+    startInt < 0 ||
+    endInt > 0xffffffff ||
+    startInt > endInt
+  ) {
+    return [];
+  }
+
+  const blocks: AvailableCidrBlock[] = [];
+  let cur = Math.floor(startInt);
+  const limit = Math.floor(endInt);
+
+  while (cur <= limit) {
+    let blockSize = 1;
+    let prefix = 32;
+
+    while (prefix > 0) {
+      const nextSize = blockSize * 2;
+      if (cur % nextSize !== 0 || cur + nextSize - 1 > limit) {
+        break;
+      }
+      blockSize = nextSize;
+      prefix -= 1;
+    }
+
+    const end = cur + blockSize - 1;
+    const networkAddress = intToIp(cur);
+    const broadcastAddress = intToIp(end);
+    blocks.push({
+      cidrNotation: `${networkAddress}/${prefix}`,
+      networkAddress,
+      broadcastAddress,
+      prefix,
+      totalIps: blockSize,
+    });
+
+    cur += blockSize;
+  }
+
+  return blocks;
+}
+
+/**
+ * 親 CIDR レンジから使用済み CIDR 一覧を差し引き、空き CIDR ブロックと使用率を算出
+ */
+export function calculateAvailableCidrs(
+  parentCidr: string,
+  entries: readonly BulkCidrEntry[],
+): AvailableRangesResult {
+  const trimmed = parentCidr.trim();
+  if (!trimmed) {
+    return {
+      status: "empty",
+      parent: null,
+      available: [],
+      utilizedIps: 0,
+      totalIps: 0,
+      utilizationPercent: 0,
+      outOfParentCount: 0,
+      error: null,
+    };
+  }
+
+  const parsedParent = parseCidrInput(trimmed);
+  if (!parsedParent) {
+    return {
+      status: "error",
+      parent: null,
+      available: [],
+      utilizedIps: 0,
+      totalIps: 0,
+      utilizationPercent: 0,
+      outOfParentCount: 0,
+      error: "親 CIDR は 10.0.0.0/16 の形式で入力してください",
+    };
+  }
+
+  const parentTotalIps = Math.pow(2, 32 - parsedParent.cidr);
+  const parentStart =
+    (ipToInt(parsedParent.ip) & prefixToMaskInt(parsedParent.cidr)) >>> 0;
+  const parentEnd = parentStart + parentTotalIps - 1;
+  const parentNetworkAddress = intToIp(parentStart);
+  const parentBroadcastAddress = intToIp(parentEnd);
+
+  const clampedIntervals: Array<{ start: number; end: number }> = [];
+  let outOfParentCount = 0;
+
+  for (const entry of entries) {
+    if (entry.broadcastInt < parentStart || entry.networkInt > parentEnd) {
+      outOfParentCount += 1;
+      continue;
+    }
+    clampedIntervals.push({
+      start: Math.max(parentStart, entry.networkInt),
+      end: Math.min(parentEnd, entry.broadcastInt),
+    });
+  }
+
+  clampedIntervals.sort((a, b) => a.start - b.start || a.end - b.end);
+
+  // 重複・隣接する使用済み区間をマージ
+  const merged: Array<{ start: number; end: number }> = [];
+  for (const interval of clampedIntervals) {
+    const last = merged[merged.length - 1];
+    if (!last || interval.start > last.end + 1) {
+      merged.push({ ...interval });
+    } else if (interval.end > last.end) {
+      last.end = interval.end;
+    }
+  }
+
+  let utilizedIps = 0;
+  for (const m of merged) {
+    utilizedIps += m.end - m.start + 1;
+  }
+
+  const available: AvailableCidrBlock[] = [];
+  let cursor = parentStart;
+  for (const m of merged) {
+    if (cursor < m.start) {
+      available.push(...rangeToCidrs(cursor, m.start - 1));
+    }
+    cursor = m.end + 1;
+  }
+  if (cursor <= parentEnd) {
+    available.push(...rangeToCidrs(cursor, parentEnd));
+  }
+
+  const utilizationPercent =
+    parentTotalIps > 0
+      ? Math.round((utilizedIps / parentTotalIps) * 1000) / 10
+      : 0;
+
+  return {
+    status: "ok",
+    parent: {
+      cidrNotation: `${parentNetworkAddress}/${parsedParent.cidr}`,
+      networkAddress: parentNetworkAddress,
+      broadcastAddress: parentBroadcastAddress,
+      totalIps: parentTotalIps,
+    },
+    available,
+    utilizedIps,
+    totalIps: parentTotalIps,
+    utilizationPercent,
+    outOfParentCount,
+    error: null,
+  };
+}
+
+/**
+ * 複数 CIDR を総当たりで重複チェックし、アドレス昇順一覧および空きレンジ（親 CIDR 指定時）を返す
+ */
+export function analyzeBulkCidrs(
+  text: string,
+  parentCidr: string = "",
+): BulkCidrAnalysis {
+  const { entries, invalidLines } = parseBulkCidrList(text);
+
+  const conflicts: BulkCidrConflict[] = [];
+  const conflictIdSet = new Set<string>();
+
+  for (let i = 0; i < entries.length; i++) {
+    for (let j = i + 1; j < entries.length; j++) {
+      const a = entries[i];
+      const b = entries[j];
+      const overlaps =
+        a.networkInt <= b.broadcastInt && b.networkInt <= a.broadcastInt;
+      if (!overlaps) continue;
+
+      let relation: Exclude<CidrOverlapRelation, "disjoint">;
+      if (a.networkInt === b.networkInt && a.broadcastInt === b.broadcastInt) {
+        relation = "identical";
+      } else if (
+        a.networkInt <= b.networkInt &&
+        a.broadcastInt >= b.broadcastInt
+      ) {
+        relation = "a-contains-b";
+      } else {
+        relation = "b-contains-a";
+      }
+
+      conflicts.push({ entryA: a, entryB: b, relation });
+      conflictIdSet.add(a.id);
+      conflictIdSet.add(b.id);
+    }
+  }
+
+  const sortedEntries = [...entries].sort(
+    (a, b) =>
+      a.networkInt - b.networkInt ||
+      a.cidr - b.cidr ||
+      a.lineNumber - b.lineNumber,
+  );
+
+  const availableRanges = calculateAvailableCidrs(parentCidr, entries);
+
+  return {
+    entries,
+    sortedEntries,
+    invalidLines,
+    conflicts,
+    conflictEntryIds: Array.from(conflictIdSet),
+    availableRanges,
+  };
 }

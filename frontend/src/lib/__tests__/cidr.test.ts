@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  analyzeBulkCidrs,
+  calculateAvailableCidrs,
   calculateCidr,
   calculateHostCount,
   calculateHostRangeEnd,
   calculateHostRangeStart,
   checkCidrOverlap,
   isValidIpAddress,
+  parseBulkCidrList,
   parseCidrInput,
+  rangeToCidrs,
   splitSubnet,
   subnetMaskToBinary,
 } from "../cidr";
@@ -260,6 +264,90 @@ describe("CIDR / サブネット計算", () => {
       expect(items[0].hostCount).toBe(60);
       expect(items[0].hostRangeStart).toBe("10.0.0.2");
       expect(items[0].hostRangeEnd).toBe("10.0.0.61");
+    });
+  });
+
+  describe("parseBulkCidrList / analyzeBulkCidrs / 空きレンジ算出", () => {
+    it("ラベル付き行・コメント・カンマ区切り・不正行を正しくパースする", () => {
+      const text = `
+# VPC サブネット一覧
+prod-nodes: 10.0.0.0/24
+10.0.1.0/24 # stg-nodes
+10.0.2.0/24, 10.0.3.0/24
+not-a-cidr
+10.0.4.0/33
+`;
+      const parsed = parseBulkCidrList(text);
+      expect(parsed.entries).toHaveLength(4);
+      expect(parsed.entries[0]).toMatchObject({
+        label: "prod-nodes",
+        cidrNotation: "10.0.0.0/24",
+      });
+      expect(parsed.entries[1]).toMatchObject({
+        label: "stg-nodes",
+        cidrNotation: "10.0.1.0/24",
+      });
+      expect(parsed.invalidLines).toHaveLength(2);
+      expect(parsed.invalidLines[0].lineNumber).toBe(6);
+      expect(parsed.invalidLines[1].lineNumber).toBe(7);
+    });
+
+    it("総当たり重複チェックで包含・同一を検出し、アドレス昇順で返す", () => {
+      const text = `
+peering: 10.0.4.0/22
+prod-nodes: 10.0.0.0/24
+prod-pods: 10.0.0.128/25
+dup-nodes: 10.0.0.0/24
+`;
+      const analysis = analyzeBulkCidrs(text);
+      expect(analysis.entries).toHaveLength(4);
+      expect(analysis.conflicts).toHaveLength(3);
+      expect(analysis.sortedEntries[0].cidrNotation).toBe("10.0.0.0/24");
+      expect(analysis.sortedEntries[3].cidrNotation).toBe("10.0.4.0/22");
+      expect(analysis.conflictEntryIds).toHaveLength(3);
+    });
+
+    it("重複のない複数 CIDR を All Clear と判定する", () => {
+      const text = `
+nodes: 10.0.0.0/24
+services: 10.0.1.0/24
+pods: 10.0.4.0/22
+`;
+      const analysis = analyzeBulkCidrs(text);
+      expect(analysis.conflicts).toHaveLength(0);
+      expect(analysis.conflictEntryIds).toHaveLength(0);
+    });
+
+    it("親 CIDR から使用済みレンジを差し引いた空き CIDR ブロックを最小数で算出する", () => {
+      const { entries } = parseBulkCidrList("used: 10.0.0.0/26");
+      const avail = calculateAvailableCidrs("10.0.0.0/24", entries);
+
+      expect(avail.status).toBe("ok");
+      expect(avail.utilizedIps).toBe(64);
+      expect(avail.totalIps).toBe(256);
+      expect(avail.utilizationPercent).toBe(25);
+      expect(avail.available.map((b) => b.cidrNotation)).toEqual([
+        "10.0.0.64/26",
+        "10.0.0.128/25",
+      ]);
+    });
+
+    it("親 CIDR の外にあるレンジを outOfParentCount としてカウントする", () => {
+      const { entries } = parseBulkCidrList(
+        "inside: 10.0.0.0/25\noutside: 192.168.1.0/24",
+      );
+      const avail = calculateAvailableCidrs("10.0.0.0/24", entries);
+      expect(avail.status).toBe("ok");
+      expect(avail.outOfParentCount).toBe(1);
+      expect(avail.available.map((b) => b.cidrNotation)).toEqual([
+        "10.0.0.128/25",
+      ]);
+    });
+
+    it("rangeToCidrs が任意の IP 区間を最小アライン CIDR へ分解する", () => {
+      // 10.0.0.0 (167772160) .. 10.0.0.3 (167772163) -> 10.0.0.0/30
+      const blocks = rangeToCidrs(167772160, 167772163);
+      expect(blocks.map((b) => b.cidrNotation)).toEqual(["10.0.0.0/30"]);
     });
   });
 });
