@@ -4,7 +4,7 @@ export type JsonLdObject = Record<string, unknown>;
 
 const AUTHOR_SCHEMA: JsonLdObject = {
   "@type": "Person",
-  name: "Keita SHIBUYA",
+  name: "Keita S.",
   url: "https://portfolio.lec-infra.com/",
 };
 
