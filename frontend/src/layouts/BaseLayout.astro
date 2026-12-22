@@ -1,6 +1,7 @@
 ---
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { type JsonLdObject, serializeJsonLd } from "../lib/seo";
 import "../styles/global.css";
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
   description?: string;
   path?: string;
   noindex?: boolean;
+  ogImage?: string;
+  jsonLd?: JsonLdObject | JsonLdObject[];
 }
 
 const SITE_NAME = "lec-infra Toolbox";
@@ -22,12 +25,19 @@ const {
   description = DEFAULT_DESCRIPTION,
   path = Astro.url.pathname,
   noindex = false,
+  ogImage = "/og-image.jpg",
+  jsonLd,
 } = Astro.props;
 
 const pageTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
 const canonicalUrl = new URL(path, Astro.site).toString();
-const ogImageUrl = new URL("/og-image.jpg", Astro.site).toString();
+const ogImageUrl = new URL(ogImage, Astro.site).toString();
 const gaScriptSrc = `https://${GA_HOST}/gtag/js?id=${GA_ID}`;
+const jsonLdList = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : [];
 ---
 
 <!doctype html>
@@ -57,6 +67,17 @@ const gaScriptSrc = `https://${GA_HOST}/gtag/js?id=${GA_ID}`;
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+
+    {/* 構造化データ (JSON-LD) */}
+    {
+      jsonLdList.map((schema) => (
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={serializeJsonLd(schema)}
+        />
+      ))
+    }
 
     {/* FOUC 防止のためのダークモード初期化 */}
     <script is:inline>

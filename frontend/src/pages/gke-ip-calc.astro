@@ -1,12 +1,20 @@
 ---
+import RelatedTools from "../components/RelatedTools.astro";
 import ToolPageHeader from "../components/ToolPageHeader.astro";
 import GkeIpCalc from "../components/tools/GkeIpCalc";
+import { TOOLS } from "../data/tools";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { buildToolJsonLd } from "../lib/seo";
+
+const siteUrl = Astro.site?.toString() ?? "https://toolbox.lec-infra.com";
+const tool = TOOLS.find((t) => t.id === "gke-ip-calc")!;
+const jsonLd = buildToolJsonLd(siteUrl, tool);
 ---
 
 <BaseLayout
   title="GKE サブネット / IP 設計計算機（Nodes・Pods・Services CIDR 逆算）"
   description="GKE VPC ネイティブクラスタの最大 Node 数・Pod 数・Service 数から、Primary / Secondary レンジの最小・推奨 CIDR と Terraform の google_compute_subnetwork スニペットを逆算します。"
+  jsonLd={jsonLd}
 >
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <ToolPageHeader
@@ -118,5 +126,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
       </div>
     </section>
+
+    <RelatedTools currentToolId="gke-ip-calc" />
   </div>
 </BaseLayout>
