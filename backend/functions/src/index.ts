@@ -6,7 +6,6 @@ import * as tls from "tls";
 const ALLOWED_CORS_ORIGINS: (string | RegExp)[] = [
   "https://toolbox.lec-infra.com",
   /^https:\/\/[a-z0-9-]+\.toolbox\.lec-infra\.com$/i,
-  /^https:\/\/.*\.workers\.dev$/,
   /^http:\/\/localhost(:\d+)?$/,
 ];
 
