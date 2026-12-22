@@ -32,20 +32,74 @@ export interface SslResult {
 }
 
 export type SslStatus = "valid" | "warning" | "untrusted" | "expired";
+export type SslTimeZone = "Asia/Tokyo" | "UTC";
 
 /**
- * ISO 8601 形式の日付文字列を日本語フォーマットに変換する
- * @param isoString - ISO 8601 形式の日付文字列
- * @returns 日本語フォーマットの日付文字列（例: 2025年1月12日 09:00）
+ * URL やポート付き入力からホスト名のみを抽出する
+ * 例: "https://toolbox.lec-infra.com/cron-simulator?x=1" -> "toolbox.lec-infra.com"
  */
-export function formatSslDate(isoString: string): string {
-  return new Date(isoString).toLocaleDateString("ja-JP", {
+export function normalizeDomainInput(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+
+  const withoutScheme = trimmed.replace(/^https?:\/\//i, "");
+  const withoutPath = withoutScheme.split(/[/?#]/)[0] ?? "";
+  return withoutPath.replace(/:\d+$/, "").trim();
+}
+
+/**
+ * ISO 8601 形式の日付文字列をタイムゾーン明記付きの日本語フォーマットに変換する
+ * @param isoString - ISO 8601 形式の日付文字列
+ * @param timeZone - 表示タイムゾーン（デフォルト: Asia/Tokyo）
+ * @returns 日本語フォーマットの日付文字列（例: 2025年1月12日 18:30 JST）
+ */
+export function formatSslDate(
+  isoString: string,
+  timeZone: SslTimeZone = "Asia/Tokyo",
+): string {
+  const formatted = new Date(isoString).toLocaleDateString("ja-JP", {
+    timeZone,
     year: "numeric",
     month: "long",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   });
+  const tzSuffix = timeZone === "UTC" ? "UTC" : "JST";
+  return `${formatted} ${tzSuffix}`;
+}
+
+/**
+ * 検査結果を Slack / チケット共有向けの Markdown テキストへ整形する
+ */
+export function formatSslReportMarkdown(
+  domain: string,
+  result: SslResult,
+): string {
+  const status = getSslStatus(result.daysRemaining, result.authorized ?? true);
+  const statusText = getSslStatusText(status);
+  const lines = [
+    `### SSL 証明書チェック結果: ${domain}`,
+    `- ステータス: ${statusText.label} (${statusText.labelEn})`,
+    `- 残り日数: ${result.daysRemaining} 日`,
+    `- Common Name (CN): ${result.subject || "—"}`,
+    `- 発行元 (Issuer): ${result.issuer || "—"}`,
+    `- 有効開始日: ${formatSslDate(result.validFrom, "Asia/Tokyo")} / ${formatSslDate(result.validFrom, "UTC")}`,
+    `- 有効期限: ${formatSslDate(result.validTo, "Asia/Tokyo")} / ${formatSslDate(result.validTo, "UTC")}`,
+  ];
+
+  if (result.protocol) {
+    lines.push(`- TLS プロトコル: ${result.protocol}`);
+  }
+  lines.push(
+    `- チェーン検証: ${result.authorized !== false ? "信頼済み" : "検証エラー"}`,
+  );
+  if (result.hostnameMatch !== undefined) {
+    lines.push(`- ホスト名一致: ${result.hostnameMatch ? "一致" : "不一致"}`);
+  }
+
+  return lines.join("\n");
 }
 
 /**

@@ -1,8 +1,10 @@
 import {
   formatAuthorizationError,
   formatSslDate,
+  formatSslReportMarkdown,
   getSslStatus,
   getSslStatusText,
+  normalizeDomainInput,
   type SslResult,
   type SslStatus,
 } from "@/lib/ssl";
@@ -54,14 +56,18 @@ const STATUS_STYLES: Record<
 
 export default function SslCertChecker() {
   const [domain, setDomain] = useState("");
+  const [checkedDomain, setCheckedDomain] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SslResult | null>(null);
   const [error, setError] = useState("");
+  const [copiedReport, setCopiedReport] = useState(false);
 
   const runCheck = async (target: string) => {
-    const cleaned = target.trim();
+    const cleaned = normalizeDomainInput(target);
     if (!cleaned) return;
 
+    setDomain(cleaned);
+    setCheckedDomain(cleaned);
     setLoading(true);
     setError("");
     setResult(null);
@@ -89,6 +95,29 @@ export default function SslCertChecker() {
     await runCheck(domain);
   };
 
+  const handleDomainChange = (raw: string) => {
+    if (/^https?:\/\//i.test(raw.trim())) {
+      setDomain(normalizeDomainInput(raw));
+      return;
+    }
+    setDomain(raw);
+  };
+
+  const handleCopyReport = async () => {
+    if (!result) return;
+    try {
+      const markdown = formatSslReportMarkdown(
+        checkedDomain || domain.trim(),
+        result,
+      );
+      await navigator.clipboard.writeText(markdown);
+      setCopiedReport(true);
+      setTimeout(() => setCopiedReport(false), 1800);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
   const status = result
     ? getSslStatus(result.daysRemaining, result.authorized ?? true)
     : null;
@@ -114,8 +143,8 @@ export default function SslCertChecker() {
               id="domain"
               type="text"
               value={domain}
-              onChange={(e) => setDomain(e.target.value)}
-              placeholder="example.com"
+              onChange={(e) => handleDomainChange(e.target.value)}
+              placeholder="example.com（URL ペースト可）"
               className="block w-full py-2.5 pr-3.5 text-base bg-transparent text-zinc-950 dark:text-zinc-50 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none"
             />
           </div>
@@ -189,7 +218,7 @@ export default function SslCertChecker() {
           >
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusStyle.badge}`}
                   >
@@ -204,6 +233,17 @@ export default function SslCertChecker() {
                       {result.protocol}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={handleCopyReport}
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium border transition-colors ${
+                      copiedReport
+                        ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70"
+                        : "bg-zinc-50 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    {copiedReport ? "Copied report" : "Copy report"}
+                  </button>
                 </div>
                 <p className="mt-2 text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50">
                   {statusText.label}
@@ -245,12 +285,14 @@ export default function SslCertChecker() {
               <DetailBox label="Issuer (発行元)" value={result.issuer || "—"} />
               <DetailBox
                 label="有効開始日"
-                value={formatSslDate(result.validFrom)}
+                value={formatSslDate(result.validFrom, "Asia/Tokyo")}
+                subValue={formatSslDate(result.validFrom, "UTC")}
                 tabular
               />
               <DetailBox
                 label="有効期限"
-                value={formatSslDate(result.validTo)}
+                value={formatSslDate(result.validTo, "Asia/Tokyo")}
+                subValue={formatSslDate(result.validTo, "UTC")}
                 tabular
                 danger={result.daysRemaining < 30}
               />
@@ -360,11 +402,13 @@ export default function SslCertChecker() {
 const DetailBox = ({
   label,
   value,
+  subValue,
   tabular = false,
   danger = false,
 }: {
   label: string;
   value: string;
+  subValue?: string;
   tabular?: boolean;
   danger?: boolean;
 }) => (
@@ -373,7 +417,7 @@ const DetailBox = ({
       {label}
     </span>
     <span
-      className={`text-sm sm:text-base font-medium break-all ${tabular ? "tabular-nums" : ""} ${
+      className={`text-sm sm:text-base font-medium break-all block ${tabular ? "tabular-nums" : ""} ${
         danger
           ? "text-rose-600 dark:text-rose-400 font-semibold"
           : "text-zinc-950 dark:text-zinc-50"
@@ -381,6 +425,13 @@ const DetailBox = ({
     >
       {value}
     </span>
+    {subValue && (
+      <span
+        className={`mt-0.5 text-xs text-zinc-400 dark:text-zinc-500 block ${tabular ? "tabular-nums" : ""}`}
+      >
+        {subValue}
+      </span>
+    )}
   </div>
 );
 
