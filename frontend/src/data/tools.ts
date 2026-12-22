@@ -4,7 +4,8 @@ export type ToolIconId =
   | "clock"
   | "shield"
   | "layers"
-  | "gauge";
+  | "gauge"
+  | "cpu";
 
 export interface ToolMeta {
   id: string;
@@ -30,14 +31,25 @@ export const TOOLS: ToolMeta[] = [
     href: "/gke-ip-calc",
   },
   {
+    id: "gke-node-packing",
+    title: "GKE ノードパッキング計算機",
+    shortTitle: "GKE ノード設計",
+    description:
+      "GKE 公式のシステム予約控除後 Allocatable から、1 ノードあたり最大収容 Pod 数・ボトルネック・必要ノード数を算出します。",
+    category: "Google Cloud",
+    iconId: "cpu",
+    spec: "Allocatable / Pod Packing + YAML",
+    href: "/gke-node-packing",
+  },
+  {
     id: "gcp-cost-calc",
     title: "GCP 簡易コスト計算機",
     shortTitle: "GCP コスト計算",
     description:
-      "Cloud Run・Cloud SQL（HA・バックアップ）・Cloud NAT・LB・Egress の月額概算を、為替変更と無料枠込みで試算します。",
+      "Cloud Run・Cloud SQL（HA / バックアップ）・Cloud NAT / ALB / Egress の月額概算コストを、東京リージョン単価と自由な為替レートで日本円試算します。",
     category: "Google Cloud",
     iconId: "cloud",
-    spec: "Cloud Run / SQL HA / NAT・LB",
+    spec: "asia-northeast1 / HA・NAT・Egress",
     href: "/gcp-cost-calc",
   },
   {
@@ -45,10 +57,10 @@ export const TOOLS: ToolMeta[] = [
     title: "CIDR / サブネット計算機",
     shortTitle: "CIDR 計算",
     description:
-      "CIDR の一括ペーストから GCP VPC 予約 4 IP 控除、重複（Conflict）チェック、サブネット分割までを即座に算出します。",
+      "CIDR の一括ペーストから GCP VPC 予約 4 IP 控除、一括重複チェック・空きレンジ算出、サブネット分割までを即座に算出します。",
     category: "Network",
     iconId: "network",
-    spec: "IPv4 / GCP VPC / 重複チェック",
+    spec: "IPv4 / GCP VPC / 重複・空きレンジ",
     href: "/cidr-calc",
   },
   {
@@ -56,7 +68,7 @@ export const TOOLS: ToolMeta[] = [
     title: "Cron シミュレーター",
     shortTitle: "Cron シミュレーター",
     description:
-      "5 フィールドの Cron 式を日本語でわかりやすく解説し、JST / UTC 並列で直近の実行予定時刻をシミュレーションします。",
+      "5 フィールドの Cron 式を日本語でわかりやすく解説し、JST / UTC 並列の実行予定時刻確認と URL 共有ができます。",
     category: "Operations",
     iconId: "clock",
     spec: "5-field / JST・UTC / URL 共有",
